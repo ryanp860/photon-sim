@@ -10,62 +10,36 @@ An AI accelerator simulator inspired by photonic computing chips, comparing perf
 - **Comprehensive Benchmarking**: Speed, accuracy, and tradeoff analysis
 - **Visualization**: Matplotlib/Seaborn plots for result analysis
 
-## Project Structure
+# Installation
 
-photonic-ai-simulator/
-├── .python-version          # NEW: Python version specification
-├── pyproject.toml           # MODIFIED: Now the single source of truth
-├── uv.lock                  # AUTO-GENERATED: Lockfile for reproducibility
-├── .gitignore
-├── README.md
-├── config/
-├── src/
-│   ├── __init__.py
-│   ├── main.py             # MOVED from root
-│   ├── baseline_cpu.py
-│   ├── photonic_sim.py
-│   ├── ai_workload.py
-│   ├── benchmark.py
-│   ├── visualize.py
-│   └── utils.py
-├── tests/
-├── results/
-└── notebooks/
-
-text
-
-## Installation
-
-# Install uv (if not already installed)
+## Install uv (if not already installed)
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# Or on Windows: 
+## Or on Windows: 
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
-# Clone the repository
+## Clone the repository
 git clone https://github.com/ryanp860/Accelerator-Sim.git
 cd photonic-ai-simulator
 
-# Initialize the project (creates .venv and installs dependencies)
+## Initialize the project (creates .venv and installs dependencies)
 uv sync
 
-# Or if starting fresh, initialize with:
+## Or if starting fresh, initialize with:
 uv init --bare (for existing code)
 
 ## Quick Start
 
-Run full benchmark suite
+Run full benchmark suite:
 python main.py --mode full
 
-Run only benchmarks
+Run only benchmarks:
 python main.py --mode benchmark
 
-Generate visualizations
+Generate visualizations:
 python main.py --mode visualize
 
-Custom configuration
+Custom configuration:
 python main.py --config custom_config.yaml --output-dir my_results
-
-text
 
 ## Configuration
 
@@ -88,8 +62,6 @@ black src/ tests/
 
 Type checking
 mypy src/
-
-text
 
 ## Roadmap
 
