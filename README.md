@@ -24,8 +24,11 @@ cd photonic-ai-simulator
 ## Initialize the project (creates .venv and installs dependencies)
 uv sync
 
-## Or if starting fresh, initialize with:
-uv init --bare (for existing code)
+# Enter the virtual environment
+source venv/bin/activate # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -e .
 
 ## Quick Start
 
