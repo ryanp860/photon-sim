@@ -1,0 +1,34 @@
+# Photonic AI Simulator Configuration
+
+# Matrix multiplication dimensions
+matmul:
+  sizes: [64, 128, 256, 512, 1024]
+  num_trials: 10
+
+# Photonic simulator parameters
+photonic:
+  noise_stddev: 0.01  # Gaussian noise standard deviation
+  precision_bits: 16  # Simulated precision
+  use_fft: true  # Enable FFT-based acceleration
+  optical_loss: 0.05  # Simulated optical loss factor
+
+# AI workload configuration
+ai_workload:
+  dataset: "MNIST"
+  batch_size: 64
+  epochs: 5
+  learning_rate: 0.001
+  hidden_size: 128
+
+# Benchmark settings
+benchmark:
+  warmup_iterations: 3
+  measure_iterations: 10
+  save_results: true
+  output_dir: "results"
+
+# Visualization
+visualization:
+  style: "seaborn-v0_8"
+  dpi: 150
+  figsize: [10, 6]
