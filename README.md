@@ -29,16 +29,16 @@ uv init --bare (for existing code)
 
 ## Quick Start
 
-Run full benchmark suite:
+**Run full benchmark suite:**
 python main.py --mode full
 
-Run only benchmarks:
+**Run only benchmarks:**
 python main.py --mode benchmark
 
-Generate visualizations:
+**Generate visualizations:**
 python main.py --mode visualize
 
-Custom configuration:
+**Custom configuration:**
 python main.py --config custom_config.yaml --output-dir my_results
 
 ## Configuration
