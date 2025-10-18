@@ -4,9 +4,6 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
 develop-eggs/
 dist/
@@ -22,6 +19,16 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# Virtual environments
+env/
+venv/
+ENV/
+.venv/              
+
+# uv
+uv.lock             
+.python-version     
 
 # Jupyter
 .ipynb_checkpoints
