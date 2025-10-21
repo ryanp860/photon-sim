@@ -71,7 +71,7 @@ mypy src/
 ### Phase 1: Core Implementation (Current)
 - [x] Basic project structure
 - [X] Complete CPU baseline
-- [ ] Implement photonic simulator
+- [x] Implement photonic simulator
 - [ ] Basic benchmarking
 
 ### Phase 2: Advanced Features
