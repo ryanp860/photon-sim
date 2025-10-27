@@ -55,7 +55,7 @@ class CPUMatMul:
         if A.shape[1] != B.shape[0]:
             raise ValueError(f"Incompatible shapes for matmul: {A.shape} and {B.shape}")
         return np.dot(A.astype(self.dtype), B.astype(self.dtype))
-    
+
     def benchmark(self, size: int, num_trials: int = 10, warmup: int = 3) -> Dict[str, float]:
         """
         Benchmark matrix multiplication for square matrices of given size.
@@ -157,6 +157,30 @@ class CPUMatMul:
         return "CPU (NumPy)"
 
 
-# TODO: Add support for batched matrix multiplication
-# TODO: Implement different precision modes (float16, float64, etc.)
-# TODO: Add multi-threading control options
+    # Add support for batched matrix multiplication
+    def batched_matmul(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
+        """
+        Perform batched matrix multiplication.
+        
+        Args:
+            A: Input tensor of shape (batch_size, M, K)
+            B: Input tensor of shape (batch_size, K, N)
+            
+        Returns:
+            Result tensor of shape (batch_size, M, N)
+        """
+        if A.ndim != 3 or B.ndim != 3:
+            raise ValueError("Input tensors must be 3-dimensional for batched matmul.")
+        if A.shape[0] != B.shape[0]:
+            raise ValueError("Batch sizes of A and B must match.")
+        if A.shape[2] != B.shape[1]:
+            raise ValueError(f"Incompatible shapes for batched matmul: {A.shape} and {B.shape}")
+        A = self._apply_optical_loss(A)
+        B = self._apply_optical_loss(B)
+        result = np.matmul(A, B)  # batched matmul
+        result = self._add_photonic_noise(result)
+        result = self._apply_precision_constraint(result)
+        return result
+    # TODO: Implement different precision modes (float16, float64, etc.)
+
+    # TODO: Add multi-threading control options
