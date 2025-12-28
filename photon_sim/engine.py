@@ -239,7 +239,8 @@ class MNISTDataLoader:
     MNIST dataset loader with automatic download.
     """
     
-    MNIST_URL = "http://yann.lecun.com/exdb/mnist/"
+    # Using OSSCI mirror (PyTorch/Meta maintained) as original site is unreliable
+    MNIST_URL = "https://ossci-datasets.s3.amazonaws.com/mnist/"
     FILES = {
         "train_images": "train-images-idx3-ubyte.gz",
         "train_labels": "train-labels-idx1-ubyte.gz",
