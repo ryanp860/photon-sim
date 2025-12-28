@@ -20,6 +20,11 @@ wheels/
 .installed.cfg
 *.egg
 
+# node_modules
+frontend/node_modules/
+
+
+# Tests
 test_output.txt
 
 # Virtual environments
