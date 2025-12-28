@@ -129,6 +129,23 @@ class PhotonicMatMul:
     # WAVELENGTH-DIVISION MULTIPLEXING (WDM)
     ####
 
+    def setup_wdm_grid(self, num_channels=None, start_nm=1530.0, end_nm=1565.0):
+        """
+        Configure WDM wavelength grid across C-band.
+        
+        Args:
+            num_channels: Number of WDM channels (uses self.num_wdm_channels if None)
+            start_nm: Starting wavelength (nm)
+            end_nm: Ending wavelength (nm)
+            
+        Returns:
+            Array of wavelengths in nm
+        """
+        if num_channels is None:
+            num_channels = self.num_wdm_channels
+        self.wavelengths_nm = np.linspace(start_nm, end_nm, num_channels)
+        return self.wavelengths_nm
+
     def multiplex_wdm(self, mat):
         """
         Splits a matrix into WDM channels to simulate parallel optical computation.
@@ -154,6 +171,96 @@ class PhotonicMatMul:
             Recombined matrix
         """
         return np.concatenate(channels, axis=0)
+
+    def apply_channel_crosstalk(self, channels, isolation_db=-20.0):
+        """
+        Model inter-channel crosstalk in WDM demultiplexer.
+        
+        Adjacent channels leak into each other based on isolation spec.
+        Typical silicon photonic MUX/DEMUX: ~-20 to -25 dB isolation.
+        
+        Args:
+            channels: List of channel data arrays
+            isolation_db: Crosstalk isolation in dB (negative value)
+            
+        Returns:
+            List of channels with crosstalk applied
+        """
+        if len(channels) <= 1:
+            return channels
+            
+        crosstalk_factor = 10 ** (isolation_db / 10)  # Convert dB to linear
+        result = []
+        
+        for i, channel in enumerate(channels):
+            crosstalk = np.zeros_like(channel, dtype=np.float64)
+            
+            # Add crosstalk from adjacent channels
+            if i > 0:
+                crosstalk += channels[i - 1] * crosstalk_factor
+            if i < len(channels) - 1:
+                crosstalk += channels[i + 1] * crosstalk_factor
+                
+            result.append(channel + crosstalk)
+            
+        return result
+
+    def parallel_wdm_matmul(self, A, B, num_channels=None):
+        """
+        Perform parallel matrix-vector products across WDM channels.
+        
+        Each wavelength channel processes a portion of the matrix in parallel,
+        simulating the parallelism of photonic WDM systems.
+        
+        Args:
+            A: Input matrix [M, K]
+            B: Input matrix/vector [K, N]
+            num_channels: Number of WDM channels (default: self.num_wdm_channels)
+            
+        Returns:
+            Result matrix after parallel WDM processing
+        """
+        if num_channels is None:
+            num_channels = self.num_wdm_channels
+            
+        if not self.enable_wdm or num_channels <= 1:
+            return self.matmul(A, B)
+        
+        # Setup wavelength grid if not already done
+        if self.wavelengths_nm is None or len(self.wavelengths_nm) != num_channels:
+            self.setup_wdm_grid(num_channels)
+        
+        # Split input matrix across channels (each channel handles subset of rows)
+        A_channels = self.multiplex_wdm(A)
+        
+        # Process each channel in parallel (simulated)
+        results = []
+        for i, A_ch in enumerate(A_channels):
+            # Apply wavelength-specific loss
+            wl = self.wavelengths_nm[i] if i < len(self.wavelengths_nm) else 1550.0
+            wl_loss = self.wavelength_loss_function(wl)
+            
+            A_ch_lossy = A_ch * (1 - wl_loss)
+            A_ch_lossy = self.apply_coupling_loss(A_ch_lossy)
+            
+            B_lossy = B * (1 - wl_loss)
+            B_lossy = self.apply_coupling_loss(B_lossy)
+            
+            # Compute channel result
+            result = np.dot(A_ch_lossy, B_lossy)
+            result = self._add_photonic_noise(result)
+            results.append(result)
+        
+        # Apply channel crosstalk
+        results = self.apply_channel_crosstalk(results)
+        
+        # Demultiplex and combine
+        final_result = self.demultiplex_wdm(results)
+        
+        # Apply precision constraint
+        final_result = self._apply_precision_constraint(final_result)
+        
+        return final_result
 
     ####
     # NOISE MODELS
@@ -262,6 +369,290 @@ class PhotonicMatMul:
             phi_noisy = phi + np.random.normal(0, self.thermal_phase_shift_stddev)
             noisy.append((theta_noisy, phi_noisy))
         return noisy
+
+    ####
+    # UNIVERSAL UNITARY DECOMPOSITION ALGORITHMS
+    ####
+
+    def _givens_rotation(self, a, b):
+        """
+        Compute Givens rotation parameters to zero out element b.
+        
+        Returns (theta, phi) such that:
+        [[cos(theta), -e^{i*phi}*sin(theta)],
+         [e^{-i*phi}*sin(theta), cos(theta)]] @ [[a], [b]] = [[r], [0]]
+        
+        Args:
+            a: First element (to preserve)
+            b: Second element (to zero out)
+            
+        Returns:
+            Tuple (theta, phi) for the MZI
+        """
+        if np.abs(b) < 1e-15:
+            return 0.0, 0.0
+        
+        r = np.sqrt(np.abs(a)**2 + np.abs(b)**2)
+        theta = np.arctan2(np.abs(b), np.abs(a))
+        
+        if np.abs(a) < 1e-15:
+            phi = np.angle(b)
+        else:
+            phi = np.angle(a) - np.angle(b)
+        
+        return theta, phi
+
+    def clements_decompose(self, U):
+        """
+        Clements (rectangular) decomposition of unitary matrix.
+        
+        Decomposes U into a product of 2x2 MZI operations arranged in a
+        rectangular mesh topology. This is the standard for modern photonic
+        processors (e.g., Lightmatter, Xanadu).
+        
+        Reference: Clements et al., "Optimal design for universal multiport
+        interferometers", Optica 3, 1460 (2016)
+        
+        Args:
+            U: NxN unitary matrix to decompose
+            
+        Returns:
+            dict with:
+                - 'left_params': List of (row, col, theta, phi) for left MZIs
+                - 'right_params': List of (row, col, theta, phi) for right MZIs  
+                - 'diag_phases': Diagonal phase shifts
+                - 'topology': 'clements'
+        """
+        N = U.shape[0]
+        U_work = U.astype(np.complex128).copy()
+        
+        left_params = []  # MZIs applied from the left
+        right_params = []  # MZIs applied from the right
+        
+        # Work column by column, alternating between nulling from
+        # bottom-up (left multiplications) and top-down (right multiplications)
+        for col in range(N - 1):
+            if col % 2 == 0:
+                # Even column: null from bottom-up using left multiplications
+                for row in range(N - 1, col, -1):
+                    theta, phi = self._givens_rotation(
+                        U_work[row - 1, col], U_work[row, col]
+                    )
+                    
+                    # Build 2x2 Givens rotation
+                    G = np.array([
+                        [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
+                        [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                    ], dtype=np.complex128)
+                    
+                    # Apply to rows (left multiplication)
+                    U_work[[row - 1, row], :] = G @ U_work[[row - 1, row], :]
+                    left_params.append((row - 1, col, theta, phi))
+            else:
+                # Odd column: null from top-down using right multiplications
+                for row in range(col):
+                    target_col = N - 1 - col
+                    theta, phi = self._givens_rotation(
+                        U_work[row, target_col], U_work[row, target_col + 1]
+                    )
+                    
+                    G = np.array([
+                        [np.cos(theta), np.exp(1j * phi) * np.sin(theta)],
+                        [-np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                    ], dtype=np.complex128)
+                    
+                    # Apply to columns (right multiplication)
+                    U_work[:, [target_col, target_col + 1]] = (
+                        U_work[:, [target_col, target_col + 1]] @ G.T
+                    )
+                    right_params.append((row, target_col, theta, phi))
+        
+        # Extract diagonal phases
+        diag_phases = np.angle(np.diag(U_work))
+        
+        return {
+            'left_params': left_params,
+            'right_params': right_params,
+            'diag_phases': diag_phases,
+            'topology': 'clements',
+            'num_mzis': len(left_params) + len(right_params)
+        }
+
+    def reck_decompose(self, U):
+        """
+        Reck (triangular) decomposition of unitary matrix.
+        
+        Decomposes U into a product of 2x2 MZI operations arranged in a
+        triangular mesh topology. Classic approach, simpler but uses more
+        optical path length.
+        
+        Reference: Reck et al., "Experimental Realization of Any Discrete
+        Unitary Operator", PRL 73, 58 (1994)
+        
+        Args:
+            U: NxN unitary matrix to decompose
+            
+        Returns:
+            dict with:
+                - 'params': List of (row, col, theta, phi) for MZIs
+                - 'diag_phases': Diagonal phase shifts
+                - 'topology': 'reck'
+        """
+        N = U.shape[0]
+        U_work = U.astype(np.complex128).copy()
+        
+        params = []
+        
+        # Triangular elimination: for each column, null all elements below diagonal
+        for col in range(N - 1):
+            for row in range(N - 1, col, -1):
+                theta, phi = self._givens_rotation(
+                    U_work[row - 1, col], U_work[row, col]
+                )
+                
+                # Build 2x2 Givens rotation  
+                G = np.array([
+                    [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
+                    [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                ], dtype=np.complex128)
+                
+                # Apply to rows (left multiplication)
+                U_work[[row - 1, row], :] = G @ U_work[[row - 1, row], :]
+                params.append((row - 1, col, theta, phi))
+        
+        # Extract diagonal phases
+        diag_phases = np.angle(np.diag(U_work))
+        
+        return {
+            'params': params,
+            'diag_phases': diag_phases,
+            'topology': 'reck',
+            'num_mzis': len(params)
+        }
+
+    def decompose_unitary(self, U, topology='clements'):
+        """
+        Decompose a unitary matrix into MZI mesh parameters.
+        
+        Args:
+            U: NxN unitary matrix
+            topology: 'clements' (rectangular) or 'reck' (triangular)
+            
+        Returns:
+            Decomposition dict with MZI parameters
+        """
+        # Verify unitarity
+        identity_check = np.allclose(U @ U.conj().T, np.eye(U.shape[0]), atol=1e-6)
+        if not identity_check:
+            raise ValueError("Input matrix is not unitary")
+        
+        if topology == 'clements':
+            return self.clements_decompose(U)
+        elif topology == 'reck':
+            return self.reck_decompose(U)
+        else:
+            raise ValueError(f"Unknown topology: {topology}. Use 'clements' or 'reck'.")
+
+    def reconstruct_unitary(self, decomposition):
+        """
+        Reconstruct a unitary matrix from its decomposition.
+        
+        Useful for verification and for applying the decomposition
+        with added thermal noise.
+        
+        Args:
+            decomposition: Dict from decompose_unitary()
+            
+        Returns:
+            Reconstructed NxN unitary matrix
+        """
+        diag_phases = decomposition['diag_phases']
+        N = len(diag_phases)
+        
+        # Start with diagonal phase matrix
+        U = np.diag(np.exp(1j * diag_phases))
+        
+        if decomposition['topology'] == 'clements':
+            # Apply right MZIs in reverse order
+            for row, col, theta, phi in reversed(decomposition['right_params']):
+                G = np.eye(N, dtype=np.complex128)
+                G_sub = np.array([
+                    [np.cos(theta), np.exp(1j * phi) * np.sin(theta)],
+                    [-np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                ], dtype=np.complex128)
+                G[col:col+2, col:col+2] = G_sub
+                U = U @ G
+                
+            # Apply left MZIs in reverse order
+            for row, col, theta, phi in reversed(decomposition['left_params']):
+                G = np.eye(N, dtype=np.complex128)
+                G_sub = np.array([
+                    [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
+                    [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                ], dtype=np.complex128)
+                G[row:row+2, row:row+2] = G_sub.conj().T
+                U = G @ U
+                
+        elif decomposition['topology'] == 'reck':
+            # Apply MZIs in reverse order
+            for row, col, theta, phi in reversed(decomposition['params']):
+                G = np.eye(N, dtype=np.complex128)
+                G_sub = np.array([
+                    [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
+                    [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                ], dtype=np.complex128)
+                G[row:row+2, row:row+2] = G_sub.conj().T
+                U = G @ U
+        
+        return U
+
+    def build_mesh_from_decomposition(self, decomposition, apply_noise=True):
+        """
+        Build MZI mesh transfer matrix from decomposition with optional noise.
+        
+        Args:
+            decomposition: Dict from decompose_unitary()
+            apply_noise: Whether to apply thermal phase drift
+            
+        Returns:
+            NxN transfer matrix
+        """
+        if apply_noise:
+            # Add noise to all phase parameters
+            if decomposition['topology'] == 'clements':
+                noisy_decomp = decomposition.copy()
+                noisy_decomp['left_params'] = [
+                    (r, c, 
+                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
+                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                    for r, c, t, p in decomposition['left_params']
+                ]
+                noisy_decomp['right_params'] = [
+                    (r, c,
+                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
+                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                    for r, c, t, p in decomposition['right_params']
+                ]
+                noisy_decomp['diag_phases'] = (
+                    decomposition['diag_phases'] +
+                    np.random.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
+                )
+                return self.reconstruct_unitary(noisy_decomp)
+            else:  # reck
+                noisy_decomp = decomposition.copy()
+                noisy_decomp['params'] = [
+                    (r, c,
+                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
+                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                    for r, c, t, p in decomposition['params']
+                ]
+                noisy_decomp['diag_phases'] = (
+                    decomposition['diag_phases'] +
+                    np.random.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
+                )
+                return self.reconstruct_unitary(noisy_decomp)
+        else:
+            return self.reconstruct_unitary(decomposition)
 
     ####
     # MACH-ZEHNDER INTERFEROMETER (MZI) MESH
