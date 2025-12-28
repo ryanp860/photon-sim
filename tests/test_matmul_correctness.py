@@ -4,8 +4,8 @@ Comprehensive matrix multiplication correctness tests.
 
 import pytest
 import numpy as np
-from accelerator_sim.photonic_sim import PhotonicMatMul
-from accelerator_sim.baseline_cpu import CPUMatMul
+from photon_sim.photonic_sim import PhotonicMatMul
+from photon_sim.baseline_cpu import CPUMatMul
 
 
 @pytest.fixture

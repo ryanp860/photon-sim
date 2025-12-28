@@ -1,9 +1,9 @@
 """
-Photonic Accelerator API
-========================
+Photon-Sim API
+==============
 
 FastAPI backend providing simulation and benchmarking endpoints
-for the Photonic AI Accelerator Simulator.
+for the Photon-Sim photonic AI simulator.
 """
 
 import sys
@@ -18,8 +18,8 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Literal
 import numpy as np
 
-from accelerator_sim.photonic_sim import PhotonicMatMul
-from accelerator_sim.benchmark import EnergyModel, SpeedModel
+from photon_sim.photonic_sim import PhotonicMatMul
+from photon_sim.benchmark import EnergyModel, SpeedModel
 
 
 # ============================================================================
@@ -111,7 +111,7 @@ class TopologyInfo(BaseModel):
 # ============================================================================
 
 app = FastAPI(
-    title="Photonic Accelerator Simulator API",
+    title="Photon-Sim API",
     description="""
     A high-fidelity simulator for photonic computing and AI acceleration.
     
@@ -142,7 +142,7 @@ async def root():
     """API root - health check."""
     return {
         "status": "ok",
-        "message": "Photonic Accelerator Simulator API",
+        "message": "Photon-Sim API",
         "version": "0.1.0"
     }
 

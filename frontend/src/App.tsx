@@ -14,7 +14,7 @@ function App() {
             </div>
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-photonic-400 to-quantum-400 bg-clip-text text-transparent">
-                Photonic Accelerator
+                Photon-Sim
               </h1>
               <p className="text-xs text-gray-400">AI Hardware Simulator</p>
             </div>

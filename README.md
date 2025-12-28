@@ -1,6 +1,6 @@
-# Photonic AI Accelerator Simulator
+# Photon-Sim
 
-An AI accelerator simulator inspired by photonic computing chips, comparing performance and accuracy of AI workloads between CPU baseline and photonic-inspired accelerators.
+Photon-Sim is an AI accelerator simulator inspired by photonic computing chips, comparing performance and accuracy of AI workloads between CPU baseline and photonic-inspired accelerators.
 
 ## Features
 
@@ -18,8 +18,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 ## Clone the repository
-git clone https://github.com/ryanp860/Accelerator-Sim.git
-cd photonic-ai-simulator
+git clone https://github.com/ryanp860/photon-sim.git
+cd photon-sim
 
 ## Initialize the project (creates .venv and installs dependencies)
 uv sync

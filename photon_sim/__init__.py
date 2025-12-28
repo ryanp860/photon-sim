@@ -1,8 +1,8 @@
-# Accelerator Sim Package
+# Photon-Sim package
 """
-Photonic AI Accelerator Simulator
+Photon-Sim
 
-A high-fidelity simulator for photonic computing and AI acceleration.
+A high-fidelity photonic-inspired simulator for AI acceleration.
 """
 
 from .photonic_sim import PhotonicMatMul

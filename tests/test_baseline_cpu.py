@@ -4,7 +4,7 @@ Tests for CPU baseline matrix multiplication.
 
 import pytest
 import numpy as np
-from accelerator_sim.baseline_cpu import CPUMatMul
+from photon_sim.baseline_cpu import CPUMatMul
 
 
 def test_cpu_matmul_shape():

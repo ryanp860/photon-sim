@@ -648,7 +648,7 @@ def run_quick_benchmark():
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description="Photonic Accelerator Benchmark")
+    parser = argparse.ArgumentParser(description="Photon-Sim Benchmark")
     parser.add_argument("--quick", action="store_true", help="Run quick benchmark")
     parser.add_argument("--output-dir", default="results", help="Output directory")
     args = parser.parse_args()
