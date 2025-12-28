@@ -1,93 +1,31 @@
 # Photon-Sim
 
-Photon-Sim is an AI accelerator simulator inspired by photonic computing chips, comparing performance and accuracy of AI workloads between CPU baseline and photonic-inspired accelerators.
+Photon-Sim is a photonic-inspired AI accelerator simulator for comparing CPU baselines and photonic matrix-multiply hardware across accuracy, speed, and power.
 
-## Features
+## Highlights
 
-- **CPU Baseline**: Standard NumPy matrix multiplication for baseline comparison
-- **Photonic Simulator**: FFT-based computation with noise injection and precision constraints
-- **AI Workload**: MNIST classifier for end-to-end testing
-- **Comprehensive Benchmarking**: Speed, accuracy, and tradeoff analysis
-- **Visualization**: Matplotlib/Seaborn plots for result analysis
-
-# Installation
-
-## Install uv (if not already installed)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-## Or on Windows: 
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-## Clone the repository
-git clone https://github.com/ryanp860/photon-sim.git
-cd photon-sim
-
-## Initialize the project (creates .venv and installs dependencies)
-uv sync
-
-### Enter the virtual environment
-source venv/bin/activate # On Windows: venv\Scripts\activate
-
-### Install dependencies
-pip install -e .
+- Photonic matmul with noise, loss, and quantization models
+- CPU baseline for apples-to-apples comparisons
+- Benchmark suite with latency, GFLOPS, and estimated TOPS/W
+- MNIST inference path built on photonic layers
+- FastAPI backend with a Vite/React dashboard
 
 ## Quick Start
 
-**Run full benchmark suite:**
-python main.py --mode full
-
-**Run only benchmarks:**
-python main.py --mode benchmark
-
-**Generate visualizations:**
-python main.py --mode visualize
-
-**Custom configuration:**
-python main.py --config custom_config.yaml --output-dir my_results
+1. Ensure Python 3.9+ and install [uv](https://docs.astral.sh/uv/getting-started/installation/).
+2. Install dependencies: `uv sync`
+3. Run a quick benchmark: `uv run python -m photon_sim.benchmark --quick --output-dir results`
+4. Launch the API: `uv run uvicorn backend.app.main:app --reload --port 8000`
+5. (Optional) Start the UI: `cd frontend && npm install && npm run dev`
 
 ## Configuration
 
-Edit `config/config.yaml` to customize:
-- Matrix sizes for benchmarking
-- Photonic simulator parameters (noise, precision, optical loss)
-- AI workload settings (epochs, batch size, learning rate)
-- Visualization preferences
+- Main settings live in `config/config.yaml` (matrix sizes, noise/precision, photonic loss, workload hyperparameters).
+- Benchmark results write to `results/` by default and include CSV/JSON exports for accuracy, latency, and energy metrics.
 
-## Development
+## Repository Layout
 
-Run tests
-pytest tests/
-
-Run with coverage
-pytest --cov=src tests/
-
-Format code
-black src/ tests/
-
-Type checking
-mypy src/
-
-## Roadmap
-
-### Phase 1: Core Implementation (Current)
-- [x] Basic project structure
-- [X] Complete CPU baseline
-- [x] Implement photonic simulator
-- [ ] Basic benchmarking
-
-### Phase 2: Advanced Features
-- [ ] Custom PyTorch autograd for photonic backend
-- [ ] More realistic photonic models (MZI arrays, WDM)
-- [ ] Power consumption estimation
-- [ ] C++ extensions for performance
-
-### Phase 3: Visualization & Analysis
-- [ ] Interactive Streamlit dashboard
-- [ ] Advanced accuracy analysis
-- [ ] Pareto frontier optimization
-- [ ] Experiment tracking (MLflow)
-
-## References
-
-- [Photonic AI Acceleration Research](https://lightmatter.co/blog/a-new-kind-of-computer/)
-- [Integrated Photonic Tensor Processing](https://arxiv.org/abs/...)
-- [Matrix Multiplication on Photonic Chips](https://www.nature.com/articles/...)
+- `photon_sim/` core simulation, photonic matmul, and benchmarking utilities
+- `backend/` FastAPI service exposing simulation and benchmarking endpoints
+- `frontend/` Vite/React dashboard components
+- `tests/` pytest coverage for CPU baselines and photonic kernels

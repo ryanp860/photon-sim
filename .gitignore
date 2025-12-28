@@ -42,6 +42,9 @@ results/*.csv
 results/*.json
 !results/.gitkeep
 
+# Local docs
+dev.md
+
 # IDEs
 .vscode/
 .idea/
