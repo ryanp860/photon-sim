@@ -1,47 +1,51 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'monospace'],
+      },
       colors: {
-        photonic: {
+        photon: {
           50: '#f0f9ff',
           100: '#e0f2fe',
-          200: '#bae6fd',
           300: '#7dd3fc',
           400: '#38bdf8',
           500: '#0ea5e9',
           600: '#0284c7',
           700: '#0369a1',
-          800: '#075985',
           900: '#0c4a6e',
         },
-        quantum: {
-          50: '#fdf4ff',
-          100: '#fae8ff',
-          200: '#f5d0fe',
-          300: '#f0abfc',
-          400: '#e879f9',
-          500: '#d946ef',
-          600: '#c026d3',
-          700: '#a21caf',
-          800: '#86198f',
-          900: '#701a75',
-        }
+        surface: {
+          DEFAULT: '#0a0a0f',
+          raised: '#12121a',
+          hover: '#1a1a24',
+          border: '#27272f',
+        },
       },
-      animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
+      boxShadow: {
+        glow: '0 0 24px -4px rgba(56, 189, 248, 0.35)',
       },
       keyframes: {
-        glow: {
-          '0%': { boxShadow: '0 0 5px rgb(14 165 233 / 0.5), 0 0 20px rgb(14 165 233 / 0.2)' },
-          '100%': { boxShadow: '0 0 20px rgb(14 165 233 / 0.8), 0 0 40px rgb(14 165 233 / 0.4)' },
-        }
-      }
+        pulseGlow: {
+          '0%, 100%': { opacity: '0.6' },
+          '50%': { opacity: '1' },
+        },
+        slideIn: {
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        pulseGlow: 'pulseGlow 2s ease-in-out infinite',
+        slideIn: 'slideIn 0.2s ease-out',
+      },
     },
   },
   plugins: [],

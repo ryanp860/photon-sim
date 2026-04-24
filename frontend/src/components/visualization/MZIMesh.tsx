@@ -1,0 +1,120 @@
+import { useMemo } from 'react'
+import type { MeshVisualization } from '../../api/client'
+
+interface Props {
+  mesh: MeshVisualization
+  height?: number
+}
+
+/**
+ * Renders an MZI mesh as an SVG. Nodes are placed by their (row, col) slot;
+ * phase values drive a subtle hue rotation so per-MZI drift is visible.
+ */
+export default function MZIMesh({ mesh, height = 420 }: Props) {
+  const layout = useMemo(() => {
+    const size = mesh.size
+    const maxCol = Math.max(...mesh.nodes.map((n) => n.col), 0)
+    const width = Math.max(600, (maxCol + 2) * 64)
+    const padX = 48
+    const padY = 32
+    const inner = width - padX * 2
+    const innerY = height - padY * 2
+    const xFor = (col: number) => padX + (col / Math.max(maxCol, 1)) * inner
+    const yFor = (row: number) => padY + ((row + 0.5) / size) * innerY
+    return { width, xFor, yFor, padX, padY }
+  }, [mesh, height])
+
+  const nodeById = useMemo(() => {
+    const m = new Map<string, MeshVisualization['nodes'][number]>()
+    for (const n of mesh.nodes) m.set(n.id, n)
+    return m
+  }, [mesh])
+
+  return (
+    <div className="overflow-x-auto">
+      <svg
+        width={layout.width}
+        height={height}
+        viewBox={`0 0 ${layout.width} ${height}`}
+        className="bg-gradient-to-br from-surface-raised to-surface rounded-lg border border-surface-border"
+      >
+        {/* input/output ports */}
+        {mesh.input_ports.map((port, i) => (
+          <g key={port}>
+            <line
+              x1={layout.padX / 2}
+              y1={layout.yFor(i)}
+              x2={layout.padX - 8}
+              y2={layout.yFor(i)}
+              stroke="#3f3f46"
+              strokeWidth={1.5}
+            />
+            <text x={layout.padX / 2 - 4} y={layout.yFor(i) + 3} fontSize={9} fill="#71717a" textAnchor="end">
+              {i}
+            </text>
+          </g>
+        ))}
+        {mesh.output_ports.map((port, i) => (
+          <g key={port}>
+            <line
+              x1={layout.width - layout.padX + 8}
+              y1={layout.yFor(i)}
+              x2={layout.width - layout.padX / 2}
+              y2={layout.yFor(i)}
+              stroke="#3f3f46"
+              strokeWidth={1.5}
+            />
+            <text x={layout.width - layout.padX / 2 + 4} y={layout.yFor(i) + 3} fontSize={9} fill="#71717a">
+              {i}
+            </text>
+          </g>
+        ))}
+
+        {/* edges */}
+        {mesh.edges.map((e, i) => {
+          const a = nodeById.get(e.from_id)
+          const b = nodeById.get(e.to_id)
+          if (!a || !b) return null
+          return (
+            <line
+              key={i}
+              x1={layout.xFor(a.col) + 10}
+              y1={layout.yFor(a.row) + 4}
+              x2={layout.xFor(b.col) - 10}
+              y2={layout.yFor(b.row) + 4}
+              stroke="#27272f"
+              strokeWidth={1}
+            />
+          )
+        })}
+
+        {/* nodes */}
+        {mesh.nodes.map((n) => {
+          const hue = 195 + ((n.theta * 180) / Math.PI) * 0.6
+          const sat = 60 + Math.min(30, Math.abs(n.phi) * 40)
+          const cx = layout.xFor(n.col)
+          const cy = layout.yFor(n.row)
+          return (
+            <g key={n.id}>
+              <rect
+                x={cx - 10}
+                y={cy - 5}
+                width={20}
+                height={10}
+                rx={2}
+                fill={`hsl(${hue}, ${sat}%, 55%)`}
+                fillOpacity={0.35}
+                stroke={`hsl(${hue}, 80%, 65%)`}
+                strokeWidth={1}
+              />
+              <circle cx={cx} cy={cy} r={2} fill={`hsl(${hue}, 80%, 70%)`} />
+              <title>
+                row={n.row} col={n.col} theta={n.theta.toFixed(3)} phi={n.phi.toFixed(3)}
+              </title>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
