@@ -66,7 +66,7 @@ export default function ParetoExplorer() {
     <div className="space-y-6">
       <SectionHeader
         title="Pareto Explorer"
-        description="Grid the design space and surface non-dominated configurations on the accuracy × efficiency plane. Each point is a fully simulated matmul."
+        description="Grid the design space and surface non-dominated configurations on the accuracy × efficiency plane. Each point is a simulated matmul. Noise and precision change accuracy only: modelled TOPS/W depends on matrix size, not on them or on topology."
         action={
           <Button
             icon={<Play size={14} />}

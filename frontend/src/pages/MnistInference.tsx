@@ -176,8 +176,8 @@ export default function MnistInference() {
               accent="fuchsia"
             />
             <Metric
-              label="Photonic latency"
-              value={infer.data ? fmt.ms(infer.data.photonic_latency_ms) : '—'}
+              label="Simulation time"
+              value={infer.data ? fmt.ms(infer.data.simulation_time_ms) : '—'}
               accent="amber"
               hint={infer.data ? `CPU ${fmt.ms(infer.data.cpu_latency_ms)}` : undefined}
             />
@@ -246,7 +246,7 @@ export default function MnistInference() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase text-zinc-500">Throughput</div>
+                  <div className="text-[11px] uppercase text-zinc-500">Simulator speed</div>
                   <div className="text-mono-tight text-emerald-300 text-xl">
                     {fmt.eng(evaluate.data.samples_per_second)}
                     <span className="text-xs text-zinc-500 ml-1">smp/s</span>

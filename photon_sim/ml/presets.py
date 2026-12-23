@@ -26,7 +26,6 @@ class DevicePreset:
     optical_loss: float
     coupling_loss: float
     topology: Topology
-    power_per_mzi_mw: float
     heater_power_per_mzi_mw: float
     modulator_power_per_element_mw: float
     laser_pump_power_mw: float
@@ -41,7 +40,6 @@ class DevicePreset:
             "precision_bits": self.precision_bits,
             "optical_loss": self.optical_loss,
             "coupling_loss": self.coupling_loss,
-            "power_per_mzi_mw": self.power_per_mzi_mw,
         }
 
     def as_energy_kwargs(self) -> Dict:
@@ -69,7 +67,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         optical_loss=0.0,
         coupling_loss=0.0,
         topology="clements",
-        power_per_mzi_mw=0.5,
         heater_power_per_mzi_mw=2.0,
         modulator_power_per_element_mw=1.0,
         laser_pump_power_mw=50.0,
@@ -79,14 +76,13 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         id="silicon-photonic-research",
         name="Silicon Photonic (research-grade)",
         summary="Representative mid-2020s silicon photonic MZI mesh with thermal tuners and moderate insertion loss.",
-        citation="Shen et al. Nat. Photonics 11, 441 (2017); Harris et al., Optica 5 (2018)",
+        citation="Illustrative parameters",
         noise_stddev=0.015,
         thermal_phase_shift_stddev=0.02,
         precision_bits=8,
         optical_loss=0.06,
         coupling_loss=0.03,
         topology="clements",
-        power_per_mzi_mw=8.0,
         heater_power_per_mzi_mw=25.0,
         modulator_power_per_element_mw=5.0,
         laser_pump_power_mw=100.0,
@@ -103,7 +99,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         optical_loss=0.08,
         coupling_loss=0.04,
         topology="clements",
-        power_per_mzi_mw=6.0,
         heater_power_per_mzi_mw=20.0,
         modulator_power_per_element_mw=4.0,
         laser_pump_power_mw=180.0,
@@ -113,14 +108,13 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         id="low-power-edge",
         name="Low-Power Edge",
         summary="Edge inference profile with reduced laser drive and lower-power heaters; precision trades for efficiency.",
-        citation="Ning et al., Nat. Comm. 14 (2023)",
+        citation="Illustrative parameters",
         noise_stddev=0.02,
         thermal_phase_shift_stddev=0.04,
         precision_bits=4,
         optical_loss=0.07,
         coupling_loss=0.03,
         topology="reck",
-        power_per_mzi_mw=2.5,
         heater_power_per_mzi_mw=10.0,
         modulator_power_per_element_mw=2.0,
         laser_pump_power_mw=30.0,
@@ -137,7 +131,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         optical_loss=0.03,
         coupling_loss=0.015,
         topology="clements",
-        power_per_mzi_mw=0.8,
         heater_power_per_mzi_mw=3.0,
         modulator_power_per_element_mw=2.0,
         laser_pump_power_mw=70.0,

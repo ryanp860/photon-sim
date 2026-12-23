@@ -49,7 +49,7 @@ const QUICK_LINKS = [
     to: '/training',
     icon: Layers,
     title: 'Hardware-aware training',
-    body: 'Train an MLP with simulator-in-the-loop noise injection and deploy the robust weights to the engine.',
+    body: 'Train an MLP with simulator-in-the-loop noise injection and deploy the weights to the engine.',
   },
 ]
 
@@ -58,7 +58,7 @@ export default function Overview() {
     <div className="space-y-10">
       <SectionHeader
         title="Photon-Sim"
-        description="A research-grade simulator for photonic AI accelerators. Model optical loss and noise, explore MZI mesh layouts, then train and deploy noise-aware neural networks — no tape-out required."
+        description="A simulator for photonic AI accelerators. Model optical loss and noise, explore MZI mesh layouts, then train and deploy noise-aware neural networks — no tape-out required."
         action={
           <div className="flex items-center gap-2 chip">
             <Waves size={12} className="text-photon-400" />
@@ -77,10 +77,9 @@ export default function Overview() {
             <div>
               <h2 className="text-lg font-semibold text-zinc-100">The core tradeoff</h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-300 max-w-2xl">
-                Photonic matmul is fast and energy-efficient, but analog impairments degrade accuracy.
-                Photon-Sim lets you sweep noise, precision, matrix size, and optical loss and see the impact
-                on accuracy, throughput, and TOPS/W — the same design-space exploration that would otherwise
-                require optical benches or a tape-out.
+                Photonic matmul promises speed and energy savings, but analog impairments degrade accuracy.
+                Photon-Sim lets you sweep noise, precision, and optical loss to see the effect on
+                accuracy, and matrix size to see the effect on modelled throughput and TOPS/W.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-photon-400" /> Clements + Reck meshes</span>

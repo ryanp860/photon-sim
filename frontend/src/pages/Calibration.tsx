@@ -130,8 +130,8 @@ export default function Calibration() {
               <span className="text-mono-tight"> W X</span>, we fit a correction
               <span className="text-mono-tight text-photon-300"> C = (W X) Yᵀ (Y Yᵀ + λI)<sup>-1</sup></span> so
               that <span className="text-mono-tight">C Y ≈ W X</span>. The residual reduction
-              reported above is a conservative estimate of how much systematic error a real device
-              could recover via calibration alone.
+              is measured on the same probes the fit used, so it is an optimistic figure for this
+              simulator, not a prediction for real hardware.
             </p>
           </Card>
 

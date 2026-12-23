@@ -2,7 +2,7 @@
 Photon-Sim
 ==========
 
-High-fidelity photonic AI accelerator simulator with hardware-aware training,
+Photonic AI accelerator simulator with hardware-aware training,
 auto-calibration, and Pareto design-space exploration.
 """
 

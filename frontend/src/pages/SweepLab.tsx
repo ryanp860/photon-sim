@@ -80,7 +80,7 @@ export default function SweepLab() {
     <div className="space-y-6">
       <SectionHeader
         title="Sweep Lab"
-        description="Pin a baseline, pick a variable, and plot the full response curve. Each point is a full simulation — noise, loss, quantization, and energy are all re-evaluated."
+        description="Pin a baseline, pick a variable, and plot the full response curve. Each point is a full simulation. Noise, loss and precision change accuracy only; matrix size also changes modelled power and throughput."
         action={
           <Button
             icon={<Play size={14} />}

@@ -175,7 +175,7 @@ class MnistInferenceResponse(BaseModel):
     probabilities: List[float]
     cpu_probabilities: List[float]
     top_k: List[Dict[str, float]]
-    photonic_latency_ms: float
+    simulation_time_ms: float
     cpu_latency_ms: float
     relative_error: float
 
@@ -279,7 +279,6 @@ class PresetSchema(BaseModel):
     optical_loss: float
     coupling_loss: float
     topology: str
-    power_per_mzi_mw: float
     heater_power_per_mzi_mw: float
     modulator_power_per_element_mw: float
     laser_pump_power_mw: float

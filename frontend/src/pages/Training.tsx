@@ -57,7 +57,7 @@ export default function Training() {
     <div className="space-y-6">
       <SectionHeader
         title="Hardware-Aware Training"
-        description="Train a small MLP with the simulator in the forward pass. The noise-injection curriculum ramps σ from 0 to the deploy level so the network learns to be robust to analog impairments. Trained weights replace the default set for all MNIST inference."
+        description="Train a small MLP with the simulator in the forward pass. The noise-injection curriculum ramps σ from 0 to the deploy level so the network trains against analog impairments. Trained weights replace the default set for all MNIST inference."
         action={
           <div className="flex items-center gap-2">
             <Button
@@ -80,7 +80,7 @@ export default function Training() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-[360px,1fr] gap-6">
-        <Card title="Training run" subtitle="Keep epochs small: every forward pass runs the physics simulator.">
+        <Card title="Training run" subtitle="Keep epochs small: every forward pass runs the simulator.">
           <div className="space-y-5">
             <p className="text-[11px] text-amber-400/80">
               A model trained here is likely less accurate than the shipped model (97.8%). To go
@@ -116,8 +116,8 @@ export default function Training() {
             />
             <p className="text-[11px] text-zinc-500 leading-relaxed">
               Forward pass uses the photonic simulator with current σ; backward pass flows through
-              an ideal matmul (straight-through estimator). This lets gradients train around
-              stochastic noise rather than fighting it.
+              an ideal matmul (straight-through estimator). This lets the network train against
+              stochastic noise.
             </p>
           </div>
         </Card>

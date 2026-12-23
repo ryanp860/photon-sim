@@ -72,10 +72,6 @@ def _evaluate_point(
     power = energy_model.calculate_power(size, topology=topology)
     speed = speed_model.calculate_tops_per_watt(size, energy_model, topology=topology)
 
-    flops = 2 * size ** 3
-    latency_s = speed["total_latency_ns"] * 1e-9
-    gflops = flops / latency_s / 1e9 if latency_s > 0 else 0.0
-
     return ParetoPoint(
         noise_stddev=noise,
         precision_bits=precision,
@@ -84,7 +80,7 @@ def _evaluate_point(
         accuracy=accuracy,
         relative_error=rel_err,
         mean_abs_error=mean_abs_err,
-        gflops=gflops,
+        gflops=speed["tops"] * 1000,  # modelled, like tops
         tops=speed["tops"],
         tops_per_watt=speed["tops_per_watt"],
         total_power_mw=power["total_power_mw"],

@@ -15,7 +15,7 @@ export default function Presets() {
     <div className="space-y-6">
       <SectionHeader
         title="Device Presets"
-        description="Curated parameter bundles drawn from published photonic-accelerator designs and representative research regimes. Use them as starting points for simulation or Pareto search."
+        description="Illustrative parameter sets for representative research regimes, for use from the Python library. They are not measurements of any chip."
       />
 
       {isLoading && <Card>Loading presets…</Card>}
@@ -67,8 +67,8 @@ export default function Presets() {
                 <span className="text-zinc-200">{fmt.pct(p.coupling_loss, 1)}</span>
               </div>
               <div className="flex justify-between text-zinc-400">
-                <span>Power / MZI</span>
-                <span className="text-zinc-200">{p.power_per_mzi_mw.toFixed(1)} mW</span>
+                <span>Heater / MZI</span>
+                <span className="text-zinc-200">{p.heater_power_per_mzi_mw.toFixed(1)} mW</span>
               </div>
             </div>
 

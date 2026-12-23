@@ -113,7 +113,6 @@ export interface DevicePreset {
   optical_loss: number
   coupling_loss: number
   topology: Topology
-  power_per_mzi_mw: number
   heater_power_per_mzi_mw: number
   modulator_power_per_element_mw: number
   laser_pump_power_mw: number
@@ -136,7 +135,7 @@ export interface MnistInferenceResponse {
   probabilities: number[]
   cpu_probabilities: number[]
   top_k: { digit: number; probability: number }[]
-  photonic_latency_ms: number
+  simulation_time_ms: number
   cpu_latency_ms: number
   relative_error: number
 }

@@ -128,51 +128,18 @@ class EnergyModel:
         
         return breakdown
     
-    def calculate_energy_per_op(
-        self,
-        matrix_size: int,
-        latency_ns: float,
-        topology: str = 'clements'
-    ) -> Dict[str, float]:
-        """
-        Calculate energy per operation.
-        
-        Args:
-            matrix_size: Size of matrix
-            latency_ns: Operation latency in nanoseconds
-            topology: MZI mesh topology
-            
-        Returns:
-            Dict with energy metrics
-        """
-        power = self.calculate_power(matrix_size, topology=topology)
-        
-        # Energy = Power × Time
-        latency_s = latency_ns * 1e-9
-        energy_j = power['total_power_w'] * latency_s
-        energy_pj = energy_j * 1e12  # picojoules
-        
-        # FLOPs for matrix multiply: 2*N^3
-        flops = 2 * matrix_size ** 3
-        
-        # Energy per FLOP
-        energy_per_flop_pj = energy_pj / flops if flops > 0 else 0
-        
-        return {
-            **power,
-            'latency_ns': latency_ns,
-            'energy_j': energy_j,
-            'energy_pj': energy_pj,
-            'energy_per_flop_pj': energy_per_flop_pj,
-            'flops': flops
-        }
-
-
 class SpeedModel:
     """
     Speed/Latency model for photonic accelerator.
-    
-    Models optical propagation time and processing latency.
+
+    A mesh of size N does one matrix-vector product per input vector: N^2
+    multiplies and N^2 adds (N^2 MACs, 2N^2 operations). An N x N by N x N
+    product therefore takes N vectors. Vectors are pipelined, one per cycle of
+    the slowest converter, modulator or detector stage, so that stage sets
+    throughput. The end-to-end latency is only the delay to the first result.
+
+    The power model prices one N x N unitary mesh. An arbitrary real matrix
+    needs two meshes and a row of attenuators (its SVD), which it does not count.
     """
     
     def __init__(
@@ -271,17 +238,21 @@ class SpeedModel:
             Dict with TOPS metrics
         """
         latency = self.calculate_latency(matrix_size, topology)
-        latency_s = latency['total_latency_ns'] * 1e-9
-        
-        # Operations per inference: 2*N^3 for matmul
-        ops = 2 * matrix_size ** 3
-        
-        # Operations per second
-        ops_per_second = ops / latency_s if latency_s > 0 else 0
+        cycle_ns = max(
+            self.dac_latency_ns,
+            self.modulator_response_ns,
+            self.detector_response_ns,
+            self.adc_latency_ns,
+        )
+
+        # One matrix-vector product per cycle
+        ops = 2 * matrix_size ** 2
+        ops_per_second = ops / (cycle_ns * 1e-9)
         tops = ops_per_second / 1e12
-        
+
         return {
             **latency,
+            'clock_ghz': 1 / cycle_ns,
             'operations': ops,
             'ops_per_second': ops_per_second,
             'tops': tops
@@ -315,7 +286,8 @@ class SpeedModel:
         return {
             **tops_metrics,
             **power_metrics,
-            'tops_per_watt': tops_per_watt
+            'tops_per_watt': tops_per_watt,
+            'energy_per_op_pj': power_w / tops_metrics['ops_per_second'] * 1e12
         }
 
 

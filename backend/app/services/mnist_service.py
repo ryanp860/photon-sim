@@ -181,7 +181,7 @@ class MnistService:
             "probabilities": photonic_probs.astype(float).tolist(),
             "cpu_probabilities": cpu_probs.astype(float).tolist(),
             "top_k": top_k,
-            "photonic_latency_ms": photonic_ms,
+            "simulation_time_ms": photonic_ms,
             "cpu_latency_ms": cpu_ms,
             "relative_error": rel_err,
         }

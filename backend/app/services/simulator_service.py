@@ -59,10 +59,6 @@ def run_simulation(req: SimulateRequest) -> SimulateResponse:
     speed = _speed_model.calculate_tops_per_watt(
         req.matrix_size, _energy_model, topology=req.topology
     )
-    energy = _energy_model.calculate_energy_per_op(
-        req.matrix_size, speed["total_latency_ns"], topology=req.topology
-    )
-
     return SimulateResponse(
         matrix_size=req.matrix_size,
         topology=req.topology,
@@ -92,7 +88,7 @@ def run_simulation(req: SimulateRequest) -> SimulateResponse:
         latency_ns=float(speed["total_latency_ns"]),
         tops=float(speed["tops"]),
         tops_per_watt=float(speed["tops_per_watt"]),
-        energy_per_op_pj=float(energy["energy_per_flop_pj"]),
+        energy_per_op_pj=float(speed["energy_per_op_pj"]),
     )
 
 
