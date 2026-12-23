@@ -4,8 +4,6 @@ interface Props {
 }
 
 export default function PrecisionSlider({ value, onChange }: Props) {
-  const precisionOptions = [4, 6, 8, 12, 16, 24, 32]
-  
   const getLabel = () => {
     if (value <= 4) return 'Very Low'
     if (value <= 8) return 'Low'

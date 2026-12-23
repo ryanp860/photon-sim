@@ -12,11 +12,12 @@ import {
   ScatterChart,
   Settings,
   Waves,
+  type LucideIcon,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { api, HealthResponse } from '../../api/client'
 
-const NAV: Array<{ to: string; label: string; icon: React.ComponentType<{ size?: number }> }> = [
+const NAV: Array<{ to: string; label: string; icon: LucideIcon }> = [
   { to: '/', label: 'Overview', icon: Activity },
   { to: '/simulator', label: 'Simulator', icon: Gauge },
   { to: '/sweeps', label: 'Sweep Lab', icon: BarChart3 },
