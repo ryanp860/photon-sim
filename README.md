@@ -4,7 +4,7 @@ Photon-Sim is a simulator for photonic AI accelerator hardware — the class of 
 
 ## What it simulates
 
-- **MZI mesh transfer matrices** via Clements (rectangular) and Reck (triangular) decompositions with per-element thermal phase drift.
+- **MZI mesh transfer matrices** via Clements (rectangular) and Reck (triangular) decompositions. Thermal phase drift can be added to a mesh, but the matmul, benchmark and MNIST results do not include it.
 - **Wavelength-division multiplexing** including per-channel loss curves and adjacent-channel crosstalk (isolation in dB).
 - **Analog impairments** — Gaussian thermal noise, shot noise, optical transmission loss, coupling/interface loss.
 - **ADC / DAC quantization** to arbitrary bit widths (4 → 32).

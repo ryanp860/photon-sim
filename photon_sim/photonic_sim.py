@@ -398,7 +398,7 @@ class PhotonicMatMul:
         if np.abs(a) < 1e-15:
             phi = np.angle(b)
         else:
-            phi = np.angle(a) - np.angle(b)
+            phi = np.angle(a) - np.angle(b) + np.pi  # +pi so the two terms cancel, not add
         
         return theta, phi
 
@@ -429,43 +429,34 @@ class PhotonicMatMul:
         left_params = []  # MZIs applied from the left
         right_params = []  # MZIs applied from the right
         
-        # Work column by column, alternating between nulling from
-        # bottom-up (left multiplications) and top-down (right multiplications)
-        for col in range(N - 1):
-            if col % 2 == 0:
-                # Even column: null from bottom-up using left multiplications
-                for row in range(N - 1, col, -1):
+        # Null the lower triangle one anti-diagonal at a time, starting from the bottom-left
+        # corner and alternating sides, so each rotation leaves earlier zeros alone.
+        for k in range(N - 1):
+            for j in range(k + 1):
+                if k % 2 == 0:
+                    # Null U[row, col] by mixing columns col, col+1
+                    row, col = N - 1 - j, k - j
                     theta, phi = self._givens_rotation(
-                        U_work[row - 1, col], U_work[row, col]
+                        U_work[row, col + 1], U_work[row, col]
                     )
-                    
-                    # Build 2x2 Givens rotation
-                    G = np.array([
-                        [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
-                        [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
-                    ], dtype=np.complex128)
-                    
-                    # Apply to rows (left multiplication)
-                    U_work[[row - 1, row], :] = G @ U_work[[row - 1, row], :]
-                    left_params.append((row - 1, col, theta, phi))
-            else:
-                # Odd column: null from top-down using right multiplications
-                for row in range(col):
-                    target_col = N - 1 - col
-                    theta, phi = self._givens_rotation(
-                        U_work[row, target_col], U_work[row, target_col + 1]
-                    )
-                    
                     G = np.array([
                         [np.cos(theta), np.exp(1j * phi) * np.sin(theta)],
                         [-np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
                     ], dtype=np.complex128)
-                    
-                    # Apply to columns (right multiplication)
-                    U_work[:, [target_col, target_col + 1]] = (
-                        U_work[:, [target_col, target_col + 1]] @ G.T
+                    U_work[:, [col, col + 1]] = U_work[:, [col, col + 1]] @ G.conj().T
+                    right_params.append((row, col, theta, phi))
+                else:
+                    # Null U[row, col] by mixing rows row-1, row
+                    row, col = N - 1 - k + j, j
+                    theta, phi = self._givens_rotation(
+                        U_work[row - 1, col], U_work[row, col]
                     )
-                    right_params.append((row, target_col, theta, phi))
+                    G = np.array([
+                        [np.cos(theta), -np.exp(1j * phi) * np.sin(theta)],
+                        [np.exp(-1j * phi) * np.sin(theta), np.cos(theta)]
+                    ], dtype=np.complex128)
+                    U_work[[row - 1, row], :] = G @ U_work[[row - 1, row], :]
+                    left_params.append((row - 1, col, theta, phi))
         
         # Extract diagonal phases
         diag_phases = np.angle(np.diag(U_work))

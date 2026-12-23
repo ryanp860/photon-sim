@@ -56,3 +56,15 @@ def test_photonic_vs_cpu_accuracy():
 # - Test FFT vs non-FFT modes
 # - Test different precision bits
 # - Test optical loss effects
+
+
+@pytest.mark.parametrize("topology", ["clements", "reck"])
+@pytest.mark.parametrize("n", range(2, 9))
+def test_decomposition_rebuilds_the_unitary(n, topology):
+    """Decomposing a random unitary and rebuilding it must give the same matrix back."""
+    rng = np.random.default_rng(n)
+    U, _ = np.linalg.qr(rng.normal(size=(n, n)) + 1j * rng.normal(size=(n, n)))
+    sim = PhotonicMatMul()
+    decomposition = sim.decompose_unitary(U, topology)
+    assert decomposition["num_mzis"] == n * (n - 1) // 2
+    assert np.allclose(sim.reconstruct_unitary(decomposition), U, atol=1e-10)
