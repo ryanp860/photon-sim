@@ -4,7 +4,7 @@ Photon-Sim API
 
 FastAPI entrypoint. Mounts the routers that make up the Photon-Sim public API:
 
-  /simulate          - run one photonic matmul with physics-accurate impairments
+  /simulate          - run one photonic matmul with noise, loss and quantization
   /benchmark         - timed sweeps across matrix sizes
   /sweep             - 1-D parameter sweeps (noise, precision, size, ...)
   /pareto            - grid design-space search with Pareto frontier

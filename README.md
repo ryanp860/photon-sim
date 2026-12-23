@@ -23,7 +23,7 @@ For every simulation:
 
 ### Throughput and energy assumptions
 
-A mesh of size N does one matrix-vector product per input vector: N² multiplies and N² adds (N² MACs, counted as 2N² operations). A product of two N×N matrices takes N vectors. Vectors are pipelined, one per cycle of the slowest converter, modulator or detector stage (2 ns, the ADC, by default), so TOPS = 2N² × clock. The end-to-end latency is only the delay to the first result. TOPS/W divides by total power, and energy per operation is its inverse.
+A mesh of size N does one matrix-vector product per input vector: N² multiplies and N² adds (N² MACs, counted as 2N² operations). A product of two N×N matrices takes N vectors. Vectors are pipelined, one per cycle of the slowest converter, modulator or detector stage (2 ns, the ADC, by default), and the controller is assumed never to limit the rate, so TOPS = 2N² × clock. The end-to-end latency is only the delay to the first result. TOPS/W divides by total power, and energy per operation is its inverse.
 
 The power model prices one N×N unitary mesh. An arbitrary real matrix needs two meshes and a row of attenuators (its SVD), which it does not count, so treat TOPS/W as optimistic for general matrices. Power depends on size only: noise and precision change accuracy, not TOPS/W.
 

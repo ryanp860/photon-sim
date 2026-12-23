@@ -1,6 +1,5 @@
 """
-Device presets capture realistic parameter sets for published photonic accelerator
-designs and common research regimes. Used to bootstrap simulator configuration
+Device presets are illustrative parameter sets for common research regimes. Used to bootstrap simulator configuration
 without requiring users to know every knob.
 """
 
@@ -53,8 +52,7 @@ class DevicePreset:
         return asdict(self)
 
 
-# Parameters are illustrative, drawn from public photonic-accelerator literature.
-# They are not claims about any specific commercial chip.
+# Parameters are illustrative. They are not claims about any specific commercial chip.
 DEVICE_PRESETS: Dict[str, DevicePreset] = {
     "ideal": DevicePreset(
         id="ideal",

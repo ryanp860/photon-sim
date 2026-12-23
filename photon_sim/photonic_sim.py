@@ -194,8 +194,7 @@ class PhotonicMatMul:
         Clements (rectangular) decomposition of unitary matrix.
         
         Decomposes U into a product of 2x2 MZI operations arranged in a
-        rectangular mesh topology. This is the standard for modern photonic
-        processors (e.g., Lightmatter, Xanadu).
+        rectangular mesh topology. Every path crosses a similar number of MZIs.
         
         Reference: Clements et al., "Optimal design for universal multiport
         interferometers", Optica 3, 1460 (2016)
