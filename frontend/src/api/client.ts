@@ -181,6 +181,7 @@ export interface HealthResponse {
   torch_available: boolean
   mnist_ready: boolean
   hardware_aware_weights_ready: boolean
+  hardware_aware_layer_sizes: number[] | null
 }
 
 export const defaultSimulateRequest = (): SimulateRequest => ({

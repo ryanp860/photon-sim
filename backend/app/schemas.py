@@ -284,3 +284,4 @@ class HealthResponse(BaseModel):
     torch_available: bool
     mnist_ready: bool
     hardware_aware_weights_ready: bool
+    hardware_aware_layer_sizes: Optional[List[int]] = None

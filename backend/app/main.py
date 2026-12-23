@@ -91,6 +91,7 @@ async def health() -> HealthResponse:
         torch_available=torch_ok,
         mnist_ready=service._data is not None,
         hardware_aware_weights_ready=service.has_hw_aware_weights(),
+        hardware_aware_layer_sizes=service.hw_aware_layer_sizes(),
     )
 
 

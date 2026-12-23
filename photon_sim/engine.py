@@ -470,6 +470,26 @@ class PhotonicInferenceEngine:
         return results
 
 
+def load_weights(path: Path) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Read (weights, bias) per layer from an npz written by save_weights."""
+    with np.load(path) as f:
+        return [
+            (f[f"w{i}"].astype(np.float32), f[f"b{i}"].astype(np.float32))
+            for i in range(len(f.files) // 2)
+        ]
+
+
+def save_weights(path: Path, weights: List[Tuple[np.ndarray, np.ndarray]], dtype=np.float32):
+    arrays = {}
+    for i, (w, b) in enumerate(weights):
+        arrays[f"w{i}"], arrays[f"b{i}"] = w.astype(dtype), b.astype(dtype)
+    # Swapped in whole, so an interrupted write cannot leave a broken file
+    partial = path.with_suffix(".partial")
+    with open(partial, "wb") as f:
+        np.savez_compressed(f, **arrays)
+    os.replace(partial, path)
+
+
 def create_pretrained_mnist_weights() -> List[Tuple[np.ndarray, np.ndarray]]:
     """
     Load the trained weights that ship with the package (see train_demo.py).
@@ -477,8 +497,7 @@ def create_pretrained_mnist_weights() -> List[Tuple[np.ndarray, np.ndarray]]:
     Returns:
         List of (weights, bias) tuples for [784->256, 256->128, 128->10]
     """
-    with np.load(MNIST_WEIGHTS) as f:
-        return [(f[f"w{i}"].astype(np.float32), f[f"b{i}"].astype(np.float32)) for i in range(3)]
+    return load_weights(MNIST_WEIGHTS)
 
 
 # Convenience function for quick setup

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .engine import MNIST_WEIGHTS, MNISTDataLoader
+from .engine import MNIST_WEIGHTS, MNISTDataLoader, save_weights
 from .ml import HardwareAwareTrainer, NoiseInjectionSchedule
 
 SEED = 0
@@ -30,11 +30,7 @@ def main() -> None:
         data[k] for k in ("train_images", "train_labels", "test_images", "test_labels")
     )
     report, weights = trainer.fit(x_train, y_train, x_test, y_test, epochs=EPOCHS)
-    arrays = {}
-    for i, (w, b) in enumerate(weights):
-        # float16 halves the file
-        arrays[f"w{i}"], arrays[f"b{i}"] = w.astype(np.float16), b.astype(np.float16)
-    np.savez_compressed(MNIST_WEIGHTS, **arrays)
+    save_weights(MNIST_WEIGHTS, weights, np.float16)  # float16 halves the file
     print(f"val accuracy {report.final_val_accuracy:.4f}, wrote {MNIST_WEIGHTS}")
 
 

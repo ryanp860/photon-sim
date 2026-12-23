@@ -11,7 +11,7 @@ photonic:
   noise_stddev: 0.015          # Gaussian thermal noise σ
   precision_bits: 8            # ADC/DAC quantization bits
   use_fft: false
-  optical_loss: 0.05           # per-channel transmission loss
+  optical_loss: 0.05           # transmission loss
   coupling_loss: 0.02          # interface insertion loss
   thermal_phase_shift_stddev: 0.02
 

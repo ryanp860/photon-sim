@@ -47,6 +47,10 @@ results/*.csv
 results/*.json
 !results/.gitkeep
 
+# Weights trained from the dashboard
+photon_sim/mnist_weights_trained.npz
+photon_sim/*.partial
+
 # Local docs
 dev.md
 

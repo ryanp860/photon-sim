@@ -55,6 +55,9 @@ export default function MnistInference() {
       }),
   })
 
+  const trained = health.data?.hardware_aware_weights_ready ?? false
+  const layers = (hwAware && health.data?.hardware_aware_layer_sizes) || [784, 256, 128, 10]
+
   const probs = infer.data?.probabilities ?? new Array(10).fill(0)
   const cpuProbs = infer.data?.cpu_probabilities ?? new Array(10).fill(0)
 
@@ -62,11 +65,11 @@ export default function MnistInference() {
     <div className="space-y-6">
       <SectionHeader
         title="MNIST Inference"
-        description="Draw a digit (or pull a sample from the MNIST test set) and run a 784→256→128→10 MLP end-to-end on the simulated photonic backend. The CPU reference runs the same weights with a noise-free matmul."
+        description={`Draw a digit (or pull a sample from the MNIST test set) and run a ${layers.join('→')} MLP end-to-end on the simulated photonic backend. The CPU reference runs the same weights with a noise-free matmul.`}
         action={
           <div className="flex items-center gap-2 chip">
-            <Sparkles size={11} className={hwAware && health.data?.hardware_aware_weights_ready ? 'text-photon-400' : 'text-zinc-500'} />
-            {hwAware && health.data?.hardware_aware_weights_ready ? 'hardware-aware weights' : 'default weights'}
+            <Sparkles size={11} className={hwAware && trained ? 'text-photon-400' : 'text-zinc-500'} />
+            {hwAware && trained ? 'hardware-aware weights' : 'default weights'}
           </div>
         }
       />
@@ -132,15 +135,16 @@ export default function MnistInference() {
                 <span>Use hardware-aware weights</span>
                 <input
                   type="checkbox"
-                  checked={hwAware}
+                  checked={hwAware && trained}
+                  disabled={!trained}
                   onChange={(e) => setHwAware(e.target.checked)}
                   className="accent-photon-500 w-4 h-4"
                 />
               </label>
-              {hwAware && !health.data?.hardware_aware_weights_ready && (
+              {!trained && (
                 <p className="text-[11px] text-zinc-500">
-                  Using the weights that ship with the repo. Train on the Hardware-Aware
-                  Training page to replace them.
+                  Nothing has been trained yet, so the shipped weights are used. Train on the
+                  Hardware-Aware Training page to enable this.
                 </p>
               )}
             </div>

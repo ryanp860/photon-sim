@@ -13,6 +13,7 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
+from backend.app.services import mnist_service
 
 
 client = TestClient(app)
@@ -124,7 +125,17 @@ def test_mesh_draws_a_real_decomposition(topology, depth):
 
 
 def test_mnist_demo_ships_trained():
-    r = client.post("/mnist/evaluate", json={"num_samples": 100})
+    r = client.post("/mnist/evaluate", json={"num_samples": 100, "use_hardware_aware_weights": False})
     assert r.status_code == 200
     assert r.json()["accuracy"] > 0.9
     assert r.json()["cpu_accuracy"] > 0.9
+
+
+def test_trained_model_survives_a_restart(tmp_path, monkeypatch):
+    monkeypatch.setattr(mnist_service, "TRAINED_WEIGHTS", tmp_path / "trained.npz")
+    weights = [(np.ones((784, 12)), np.zeros(12)), (np.ones((12, 10)), np.zeros(10))]
+    mnist_service.MnistService().set_hw_aware_weights(weights, [784, 12, 10])
+    restarted = mnist_service.MnistService()
+    assert restarted.hw_aware_layer_sizes() == [784, 12, 10]
+    restarted.clear_hw_aware_weights()
+    assert mnist_service.MnistService().hw_aware_layer_sizes() is None

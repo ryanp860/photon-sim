@@ -1,5 +1,5 @@
 """
-MNIST service: holds cached MNIST data, a default (pseudo-)pretrained model,
+MNIST service: holds cached MNIST data, the shipped pretrained model,
 and optionally a hardware-aware trained model. All access should go through
 get_mnist_service() which returns a singleton.
 """
@@ -14,15 +14,20 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 from photon_sim.engine import (
+    MNIST_WEIGHTS,
     MNISTDataLoader,
     PhotonicInferenceEngine,
     SimpleMLP,
     create_pretrained_mnist_weights,
+    load_weights,
+    save_weights,
 )
 from photon_sim.photonic_sim import PhotonicMatMul
 
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "mnist"
+# What the Training page last produced; gitignored
+TRAINED_WEIGHTS = MNIST_WEIGHTS.with_name("mnist_weights_trained.npz")
 
 
 class MnistService:
@@ -34,6 +39,9 @@ class MnistService:
         self._default_weights: Optional[List[Tuple[np.ndarray, np.ndarray]]] = None
         self._hw_aware_weights: Optional[List[Tuple[np.ndarray, np.ndarray]]] = None
         self._layer_sizes: List[int] = [784, 256, 128, 10]
+        if TRAINED_WEIGHTS.exists():
+            self._hw_aware_weights = load_weights(TRAINED_WEIGHTS)
+            self._layer_sizes = [w.shape[0] for w, _ in self._hw_aware_weights] + [10]
 
     # ----- data ---------------------------------------------------------
 
@@ -68,6 +76,10 @@ class MnistService:
         with self._lock:
             self._hw_aware_weights = weights
             self._layer_sizes = list(layer_sizes)
+            save_weights(TRAINED_WEIGHTS, weights)
+
+    def hw_aware_layer_sizes(self) -> Optional[List[int]]:
+        return self._layer_sizes if self.has_hw_aware_weights() else None
 
     def has_hw_aware_weights(self) -> bool:
         return self._hw_aware_weights is not None
@@ -76,6 +88,7 @@ class MnistService:
         with self._lock:
             self._hw_aware_weights = None
             self._layer_sizes = [784, 256, 128, 10]
+            TRAINED_WEIGHTS.unlink(missing_ok=True)
 
     # ----- inference ----------------------------------------------------
 
