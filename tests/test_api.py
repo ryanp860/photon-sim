@@ -121,3 +121,10 @@ def test_mesh_draws_a_real_decomposition(topology, depth):
     U = unitary_group.rvs(size, random_state=np.random.default_rng(3))
     left_over = U @ T.conj().T
     np.testing.assert_allclose(np.abs(left_over), np.eye(size), atol=1e-9)
+
+
+def test_mnist_demo_ships_trained():
+    r = client.post("/mnist/evaluate", json={"num_samples": 100})
+    assert r.status_code == 200
+    assert r.json()["accuracy"] > 0.9
+    assert r.json()["cpu_accuracy"] > 0.9

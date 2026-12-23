@@ -18,6 +18,8 @@ import os
 
 from .photonic_sim import PhotonicMatMul
 
+MNIST_WEIGHTS = Path(__file__).with_name("mnist_weights.npz")
+
 
 class PhotonicLinearLayer:
     """
@@ -470,35 +472,13 @@ class PhotonicInferenceEngine:
 
 def create_pretrained_mnist_weights() -> List[Tuple[np.ndarray, np.ndarray]]:
     """
-    Generate reasonable pretrained weights for MNIST MLP.
-    
-    These are random weights with proper initialization that should
-    give ~10% baseline accuracy (random chance). For real use,
-    load actual pretrained weights.
-    
+    Load the trained weights that ship with the package (see train_demo.py).
+
     Returns:
         List of (weights, bias) tuples for [784->256, 256->128, 128->10]
     """
-    np.random.seed(42)  # For reproducibility
-    
-    weights = []
-    
-    # Layer 1: 784 -> 256
-    w1 = np.random.randn(784, 256).astype(np.float32) * np.sqrt(2.0 / 784)
-    b1 = np.zeros(256, dtype=np.float32)
-    weights.append((w1, b1))
-    
-    # Layer 2: 256 -> 128
-    w2 = np.random.randn(256, 128).astype(np.float32) * np.sqrt(2.0 / 256)
-    b2 = np.zeros(128, dtype=np.float32)
-    weights.append((w2, b2))
-    
-    # Layer 3: 128 -> 10
-    w3 = np.random.randn(128, 10).astype(np.float32) * np.sqrt(2.0 / 128)
-    b3 = np.zeros(10, dtype=np.float32)
-    weights.append((w3, b3))
-    
-    return weights
+    with np.load(MNIST_WEIGHTS) as f:
+        return [(f[f"w{i}"].astype(np.float32), f[f"b{i}"].astype(np.float32)) for i in range(3)]
 
 
 # Convenience function for quick setup

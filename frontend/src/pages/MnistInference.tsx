@@ -138,9 +138,9 @@ export default function MnistInference() {
                 />
               </label>
               {hwAware && !health.data?.hardware_aware_weights_ready && (
-                <p className="text-[11px] text-amber-400/80">
-                  No trained weights loaded. Visit Hardware-Aware Training to fit a set, or keep
-                  this on to fall back to defaults.
+                <p className="text-[11px] text-zinc-500">
+                  Using the weights that ship with the repo. Train on the Hardware-Aware
+                  Training page to replace them.
                 </p>
               )}
             </div>

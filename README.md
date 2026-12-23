@@ -29,7 +29,7 @@ Photon-Sim ships with tools that treat the photonic accelerator as a *system*, n
 - **Auto-calibration.** `photon_sim.ml.calibrate_mesh` fits a ridge-regression compensation matrix from probe vectors, quantifying how much systematic error a real device could recover before retraining. Improvements are reported in dB.
 - **Pareto design-space search.** `photon_sim.ml.sweep_design_space` grids (noise × precision × topology × size), runs the full simulator on each combination, and `pareto_frontier` marks the non-dominated set on the accuracy × TOPS/W plane.
 - **Device presets.** Curated parameter sets (`photon_sim.ml.DEVICE_PRESETS`) represent published photonic accelerator designs and common research regimes.
-- **MNIST end-to-end path.** A 784→256→128→10 MLP runs fully on simulated photonic layers; the drawable canvas in the UI lets you ship a hand-drawn digit through the photonic stack and a CPU reference simultaneously.
+- **MNIST end-to-end path.** A 784→256→128→10 MLP runs fully on simulated photonic layers; the drawable canvas in the UI lets you ship a hand-drawn digit through the photonic stack and a CPU reference simultaneously. It ships with trained weights: 97.8% photonic and 97.9% CPU accuracy on the 10,000 MNIST test images at noise σ 0.015, 8-bit. `OMP_NUM_THREADS=4 uv run python -m photon_sim.train_demo` retrains them (seed 0, 5 epochs, about 4 minutes).
 
 ## Stack
 
