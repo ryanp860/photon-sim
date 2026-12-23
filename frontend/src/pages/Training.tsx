@@ -169,7 +169,7 @@ export default function Training() {
                   stroke={chartTheme.axis}
                   tick={{ fill: chartTheme.axisLabel, fontSize: 10 }}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => Number(v.toPrecision(4))} />
                 <Line yAxisId="loss" type="monotone" dataKey="train_loss" name="Train loss" stroke={chartTheme.accent} dot={{ r: 3 }} strokeWidth={1.5} />
                 <Line yAxisId="acc" type="monotone" dataKey="val_accuracy" name="Val accuracy" stroke={chartTheme.primary} dot={{ r: 3 }} strokeWidth={1.5} />
               </LineChart>

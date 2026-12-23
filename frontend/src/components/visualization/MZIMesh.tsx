@@ -21,7 +21,7 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
     const innerY = height - padY * 2
     const xFor = (col: number) => padX + (col / Math.max(maxCol, 1)) * inner
     const yFor = (row: number) => padY + ((row + 0.5) / size) * innerY
-    return { width, xFor, yFor, padX, padY }
+    return { width, maxCol, xFor, yFor, padX, padY }
   }, [mesh, height])
 
   const nodeById = useMemo(() => {
@@ -31,12 +31,10 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
   }, [mesh])
 
   return (
-    <div className="overflow-x-auto">
+    <div>
       <svg
-        width={layout.width}
-        height={height}
         viewBox={`0 0 ${layout.width} ${height}`}
-        className="bg-gradient-to-br from-surface-raised to-surface rounded-lg border border-surface-border"
+        className="w-full h-auto bg-gradient-to-br from-surface-raised to-surface rounded-lg border border-surface-border"
       >
         {/* input/output ports */}
         {mesh.input_ports.map((port, i) => (
@@ -46,7 +44,7 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
               y1={layout.yFor(i)}
               x2={layout.padX - 8}
               y2={layout.yFor(i)}
-              stroke="#3f3f46"
+              stroke="#71717a"
               strokeWidth={1.5}
             />
             <text x={layout.padX / 2 - 4} y={layout.yFor(i) + 3} fontSize={9} fill="#71717a" textAnchor="end">
@@ -61,7 +59,7 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
               y1={layout.yFor(i)}
               x2={layout.width - layout.padX / 2}
               y2={layout.yFor(i)}
-              stroke="#3f3f46"
+              stroke="#71717a"
               strokeWidth={1.5}
             />
             <text x={layout.width - layout.padX / 2 + 4} y={layout.yFor(i) + 3} fontSize={9} fill="#71717a">
@@ -82,7 +80,7 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
               y1={layout.yFor(a.row + 0.5)}
               x2={layout.xFor(b.col) - 10}
               y2={layout.yFor(b.row + 0.5)}
-              stroke="#27272f"
+              stroke="#71717a"
               strokeWidth={1}
             />
           )
@@ -97,19 +95,24 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
           const first = on[0]
           const last = on[on.length - 1]
           return (
-            <g key={port} stroke="#27272f" strokeWidth={1}>
-              <line
-                x1={layout.padX - 8}
-                y1={layout.yFor(i)}
-                x2={layout.xFor(first.col) - 10}
-                y2={layout.yFor(first.row + 0.5)}
-              />
-              <line
-                x1={layout.xFor(last.col) + 10}
-                y1={layout.yFor(last.row + 0.5)}
-                x2={layout.width - layout.padX + 8}
-                y2={layout.yFor(i)}
-              />
+            <g key={port} stroke="#71717a" strokeWidth={1}>
+              {/* a first or last column MZI already touches its port stub */}
+              {first.col > 0 && (
+                <line
+                  x1={layout.padX - 8}
+                  y1={layout.yFor(i)}
+                  x2={layout.xFor(first.col) - 10}
+                  y2={layout.yFor(first.row + 0.5)}
+                />
+              )}
+              {last.col < layout.maxCol && (
+                <line
+                  x1={layout.xFor(last.col) + 10}
+                  y1={layout.yFor(last.row + 0.5)}
+                  x2={layout.width - layout.padX + 8}
+                  y2={layout.yFor(i)}
+                />
+              )}
             </g>
           )
         })}
