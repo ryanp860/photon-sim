@@ -19,7 +19,7 @@ import NumberInput from '../components/ui/NumberInput'
 import { api, SimulateRequest, SweepResponse, defaultSimulateRequest } from '../api/client'
 import { chartTheme, fmt, tooltipStyle } from '../lib/format'
 
-type Axis = 'noise' | 'precision' | 'matrix_size' | 'optical_loss' | 'thermal_phase'
+type Axis = 'noise' | 'precision' | 'matrix_size' | 'optical_loss'
 
 const PRESETS: Record<Axis, { values: number[]; label: string; format: (v: number) => string }> = {
   noise: {
@@ -41,11 +41,6 @@ const PRESETS: Record<Axis, { values: number[]; label: string; format: (v: numbe
     values: [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3],
     label: 'Optical loss',
     format: (v) => fmt.pct(v, 0),
-  },
-  thermal_phase: {
-    values: [0.0, 0.005, 0.01, 0.02, 0.04, 0.08, 0.15],
-    label: 'Thermal drift σ',
-    format: (v) => v.toFixed(3),
   },
 }
 
@@ -108,7 +103,6 @@ export default function SweepLab() {
                 { value: 'precision', label: 'Precision' },
                 { value: 'matrix_size', label: 'Size' },
                 { value: 'optical_loss', label: 'Loss' },
-                { value: 'thermal_phase', label: 'Drift' },
               ]}
               value={axis}
               onChange={(v) => {

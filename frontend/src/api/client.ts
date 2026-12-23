@@ -32,7 +32,6 @@ export interface SimulateRequest {
   coupling_loss: number
   enable_wdm: boolean
   num_wdm_channels: number
-  thermal_phase_shift_stddev: number
   seed: number
 }
 
@@ -197,6 +196,5 @@ export const defaultSimulateRequest = (): SimulateRequest => ({
   coupling_loss: 0.02,
   enable_wdm: true,
   num_wdm_channels: 4,
-  thermal_phase_shift_stddev: 0.02,
   seed: 42,
 })

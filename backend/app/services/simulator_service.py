@@ -28,6 +28,7 @@ def _snr_db(signal: np.ndarray, noise: np.ndarray) -> float:
 
 
 def run_simulation(req: SimulateRequest) -> SimulateResponse:
+    rng = np.random.default_rng(req.seed)
     sim = PhotonicMatMul(
         noise_stddev=req.noise_stddev,
         precision_bits=req.precision_bits,
@@ -35,10 +36,9 @@ def run_simulation(req: SimulateRequest) -> SimulateResponse:
         coupling_loss=req.coupling_loss,
         enable_wdm=req.enable_wdm,
         num_wdm_channels=req.num_wdm_channels,
-        thermal_phase_shift_stddev=req.thermal_phase_shift_stddev,
+        seed=rng,
     )
 
-    rng = np.random.default_rng(req.seed)
     A = rng.standard_normal((req.matrix_size, req.matrix_size)).astype(np.float32)
     B = rng.standard_normal((req.matrix_size, req.matrix_size)).astype(np.float32)
 

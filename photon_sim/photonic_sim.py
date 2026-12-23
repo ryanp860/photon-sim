@@ -45,7 +45,8 @@ class PhotonicMatMul:
         mzi_mesh_params=None,
         thermal_phase_shift_stddev=0.015,
         power_per_mzi_mw=4,
-        dtype=np.float32
+        dtype=np.float32,
+        seed=None
     ):
         """
         Initialize photonic simulator with physics-inspired parameters.
@@ -66,7 +67,9 @@ class PhotonicMatMul:
             thermal_phase_shift_stddev: STDDEV for thermal phase drift (radians)
             power_per_mzi_mw: Power usage per MZI element in milliwatts
             dtype: Numeric type (e.g. np.float32)
+            seed: Seed or numpy Generator for the noise; None uses numpy's global state
         """
+        self.rng = np.random if seed is None else np.random.default_rng(seed)
         self.noise_stddev = noise_stddev
         self.enable_shot_noise = enable_shot_noise
         self.precision_bits = precision_bits
@@ -276,7 +279,7 @@ class PhotonicMatMul:
         Returns:
             Noisy array
         """
-        return data + np.random.normal(0, self.noise_stddev, data.shape)
+        return data + self.rng.normal(0, self.noise_stddev, data.shape)
 
     def _add_shot_noise(self, data):
         """
@@ -290,7 +293,7 @@ class PhotonicMatMul:
         """
         scaling = 100
         pos_data = np.abs(data)
-        photons = np.random.poisson(pos_data * scaling)
+        photons = self.rng.poisson(pos_data * scaling)
         noisy = (photons / scaling) * np.sign(data)
         return noisy
 
@@ -306,7 +309,7 @@ class PhotonicMatMul:
         """
         if not np.iscomplexobj(data):
             data = data.astype(np.complex64)
-        phase_shift = np.random.normal(0, self.phase_noise_stddev, data.shape)
+        phase_shift = self.rng.normal(0, self.phase_noise_stddev, data.shape)
         return data * np.exp(1j * phase_shift)
 
     def _add_photonic_noise(self, data):
@@ -365,8 +368,8 @@ class PhotonicMatMul:
         """
         noisy = []
         for theta, phi in params:
-            theta_noisy = theta + np.random.normal(0, self.thermal_phase_shift_stddev)
-            phi_noisy = phi + np.random.normal(0, self.thermal_phase_shift_stddev)
+            theta_noisy = theta + self.rng.normal(0, self.thermal_phase_shift_stddev)
+            phi_noisy = phi + self.rng.normal(0, self.thermal_phase_shift_stddev)
             noisy.append((theta_noisy, phi_noisy))
         return noisy
 
@@ -614,32 +617,32 @@ class PhotonicMatMul:
                 noisy_decomp = decomposition.copy()
                 noisy_decomp['left_params'] = [
                     (r, c, 
-                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
-                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                     t + self.rng.normal(0, self.thermal_phase_shift_stddev),
+                     p + self.rng.normal(0, self.thermal_phase_shift_stddev))
                     for r, c, t, p in decomposition['left_params']
                 ]
                 noisy_decomp['right_params'] = [
                     (r, c,
-                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
-                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                     t + self.rng.normal(0, self.thermal_phase_shift_stddev),
+                     p + self.rng.normal(0, self.thermal_phase_shift_stddev))
                     for r, c, t, p in decomposition['right_params']
                 ]
                 noisy_decomp['diag_phases'] = (
                     decomposition['diag_phases'] +
-                    np.random.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
+                    self.rng.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
                 )
                 return self.reconstruct_unitary(noisy_decomp)
             else:  # reck
                 noisy_decomp = decomposition.copy()
                 noisy_decomp['params'] = [
                     (r, c,
-                     t + np.random.normal(0, self.thermal_phase_shift_stddev),
-                     p + np.random.normal(0, self.thermal_phase_shift_stddev))
+                     t + self.rng.normal(0, self.thermal_phase_shift_stddev),
+                     p + self.rng.normal(0, self.thermal_phase_shift_stddev))
                     for r, c, t, p in decomposition['params']
                 ]
                 noisy_decomp['diag_phases'] = (
                     decomposition['diag_phases'] +
-                    np.random.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
+                    self.rng.normal(0, self.thermal_phase_shift_stddev, len(decomposition['diag_phases']))
                 )
                 return self.reconstruct_unitary(noisy_decomp)
         else:

@@ -52,11 +52,12 @@ def _evaluate_point(
     energy_model: EnergyModel,
     speed_model: SpeedModel,
 ) -> ParetoPoint:
+    rng = np.random.default_rng(probe_seed)
     sim = PhotonicMatMul(
         noise_stddev=noise,
         precision_bits=precision,
+        seed=rng,
     )
-    rng = np.random.default_rng(probe_seed)
     A = rng.standard_normal((size, size)).astype(np.float32)
     B = rng.standard_normal((size, size)).astype(np.float32)
 

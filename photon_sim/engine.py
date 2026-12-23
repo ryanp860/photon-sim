@@ -433,40 +433,6 @@ class PhotonicInferenceEngine:
         
         return results
     
-    def sweep_thermal_drift_accuracy(
-        self,
-        test_data: np.ndarray,
-        test_labels: np.ndarray,
-        drift_range: List[float] = [0.0, 0.01, 0.02, 0.05, 0.1, 0.2],
-        batch_size: int = 64
-    ) -> List[Dict]:
-        """
-        Sweep thermal phase drift and measure accuracy degradation.
-        
-        Args:
-            test_data: Test inputs
-            test_labels: Ground truth labels
-            drift_range: List of thermal_phase_shift_stddev values
-            batch_size: Batch size
-            
-        Returns:
-            List of result dicts for each drift level
-        """
-        results = []
-        
-        for drift in drift_range:
-            # Update simulator thermal drift
-            self.model.set_simulator_config(thermal_phase_shift_stddev=drift)
-            
-            # Evaluate
-            result = self.evaluate_accuracy(test_data, test_labels, batch_size)
-            result['thermal_phase_drift'] = drift
-            
-            print(f"Thermal Drift={drift:.3f}: Accuracy={result['accuracy']:.4f}")
-            results.append(result)
-        
-        return results
-    
     def sweep_precision_accuracy(
         self,
         test_data: np.ndarray,

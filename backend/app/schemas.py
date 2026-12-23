@@ -19,7 +19,6 @@ class SimulateRequest(BaseModel):
     coupling_loss: float = Field(default=0.02, ge=0.0, le=0.2)
     enable_wdm: bool = True
     num_wdm_channels: int = Field(default=4, ge=1, le=16)
-    thermal_phase_shift_stddev: float = Field(default=0.015, ge=0.0, le=0.5)
     seed: int = 42
 
 
@@ -82,7 +81,7 @@ class BenchmarkResponse(BaseModel):
 
 
 class SweepAxis(BaseModel):
-    variable: Literal["noise", "precision", "matrix_size", "optical_loss", "thermal_phase"]
+    variable: Literal["noise", "precision", "matrix_size", "optical_loss"]
     values: List[float]
 
 

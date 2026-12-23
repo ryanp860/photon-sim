@@ -17,8 +17,6 @@ def _with_override(base: SimulateRequest, variable: str, value: float) -> Simula
         kwargs["matrix_size"] = int(round(value))
     elif variable == "optical_loss":
         kwargs["optical_loss"] = float(value)
-    elif variable == "thermal_phase":
-        kwargs["thermal_phase_shift_stddev"] = float(value)
     else:
         raise HTTPException(status_code=400, detail=f"unknown sweep variable {variable}")
     return SimulateRequest(**kwargs)

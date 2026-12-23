@@ -121,16 +121,6 @@ export default function Simulator() {
               accent="amber"
             />
             <Slider
-              label="Thermal phase σ"
-              value={cfg.thermal_phase_shift_stddev}
-              min={0}
-              max={0.2}
-              step={0.001}
-              onChange={(v) => set('thermal_phase_shift_stddev', v)}
-              format={(v) => `${v.toFixed(3)} rad`}
-              accent="fuchsia"
-            />
-            <Slider
               label="Precision"
               value={cfg.precision_bits}
               min={4}

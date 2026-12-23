@@ -35,9 +35,18 @@ def test_simulate():
     r = client.post("/simulate", json={"matrix_size": 16, "noise_stddev": 0.0, "precision_bits": 16})
     assert r.status_code == 200
     body = r.json()
-    # Noise-free, so relative error should be very small
-    assert body["relative_error"] < 1e-3
+    # Optical loss, coupling loss and shot noise stay on, so the error is modest, not zero
+    assert 0 < body["relative_error"] < 0.25
     assert body["num_mzis"] > 0
+
+
+def test_simulate_honours_the_seed():
+    def error(seed):
+        r = client.post("/simulate", json={"matrix_size": 16, "seed": seed})
+        return r.json()["relative_error"]
+
+    assert error(1) == error(1)
+    assert error(1) != error(2)
 
 
 def test_sweep():

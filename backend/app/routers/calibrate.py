@@ -14,6 +14,7 @@ async def calibrate(req: CalibrationRequest) -> CalibrationResponse:
     sim = PhotonicMatMul(
         noise_stddev=req.noise_stddev,
         precision_bits=req.precision_bits,
+        seed=[req.seed, 1],  # its own stream, so the noise is independent of the probes
     )
     report = calibrate_mesh(
         simulator=sim,
