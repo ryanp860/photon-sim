@@ -736,7 +736,6 @@ class PhotonicMatMul:
         Complete photonic matrix multiplication:
         - Applies transmission loss, coupling loss, and (optionally) wavelength-dependent loss
         - Simulates photonic transfer matrix using MZIs (if params provided, else dot/FFT)
-        - Adds thermal phase shift noise
         - Injects Gaussian, shot, phase noise as configured
         - Quantizes to hardware-specified precision
         - Estimates power consumption per operation

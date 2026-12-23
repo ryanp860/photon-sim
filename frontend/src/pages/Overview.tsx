@@ -58,7 +58,7 @@ export default function Overview() {
     <div className="space-y-10">
       <SectionHeader
         title="Photon-Sim"
-        description="A research-grade simulator for photonic AI accelerators. Model real MZI meshes, WDM, optical loss, and thermal drift; then train and deploy noise-aware neural networks — no tape-out required."
+        description="A research-grade simulator for photonic AI accelerators. Model real MZI meshes, WDM, optical loss, and noise; then train and deploy noise-aware neural networks — no tape-out required."
         action={
           <div className="flex items-center gap-2 chip">
             <Waves size={12} className="text-photon-400" />
@@ -85,7 +85,6 @@ export default function Overview() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-photon-400" /> Clements + Reck meshes</span>
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> WDM channels</span>
-                <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> Thermal drift</span>
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400" /> Quantization</span>
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-sky-400" /> Energy & latency models</span>
               </div>
