@@ -20,4 +20,3 @@ def test_preset_kwargs_build_simulator():
     sim = PhotonicMatMul(**preset.as_simulator_kwargs())
     assert sim.noise_stddev == preset.noise_stddev
     assert sim.precision_bits == preset.precision_bits
-    assert sim.num_wdm_channels == preset.num_wdm_channels

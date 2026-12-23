@@ -14,8 +14,6 @@ photonic:
   optical_loss: 0.05           # per-channel transmission loss
   coupling_loss: 0.02          # interface insertion loss
   thermal_phase_shift_stddev: 0.02
-  num_wdm_channels: 4
-  enable_wdm: true
 
 ai_workload:
   dataset: MNIST

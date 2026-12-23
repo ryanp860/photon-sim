@@ -112,8 +112,6 @@ export interface DevicePreset {
   precision_bits: number
   optical_loss: number
   coupling_loss: number
-  num_wdm_channels: number
-  enable_wdm: boolean
   topology: Topology
   power_per_mzi_mw: number
   heater_power_per_mzi_mw: number

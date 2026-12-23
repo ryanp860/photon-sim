@@ -25,8 +25,6 @@ class DevicePreset:
     precision_bits: int
     optical_loss: float
     coupling_loss: float
-    num_wdm_channels: int
-    enable_wdm: bool
     topology: Topology
     power_per_mzi_mw: float
     heater_power_per_mzi_mw: float
@@ -43,8 +41,6 @@ class DevicePreset:
             "precision_bits": self.precision_bits,
             "optical_loss": self.optical_loss,
             "coupling_loss": self.coupling_loss,
-            "num_wdm_channels": self.num_wdm_channels,
-            "enable_wdm": self.enable_wdm,
             "power_per_mzi_mw": self.power_per_mzi_mw,
         }
 
@@ -72,8 +68,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         precision_bits=32,
         optical_loss=0.0,
         coupling_loss=0.0,
-        num_wdm_channels=8,
-        enable_wdm=True,
         topology="clements",
         power_per_mzi_mw=0.5,
         heater_power_per_mzi_mw=2.0,
@@ -91,8 +85,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         precision_bits=8,
         optical_loss=0.06,
         coupling_loss=0.03,
-        num_wdm_channels=4,
-        enable_wdm=True,
         topology="clements",
         power_per_mzi_mw=8.0,
         heater_power_per_mzi_mw=25.0,
@@ -100,18 +92,16 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         laser_pump_power_mw=100.0,
         tags=["silicon", "mzi", "balanced"],
     ),
-    "aggressive-wdm": DevicePreset(
-        id="aggressive-wdm",
+    "high-noise": DevicePreset(
+        id="high-noise",
         name="Aggressive (high-noise)",
         summary="Noisier, lower-precision profile with a high-power laser.",
-        citation="Bangari et al., JSTQE 26 (2020)",
+        citation="Illustrative parameters",
         noise_stddev=0.025,
         thermal_phase_shift_stddev=0.03,
         precision_bits=6,
         optical_loss=0.08,
         coupling_loss=0.04,
-        num_wdm_channels=16,
-        enable_wdm=True,
         topology="clements",
         power_per_mzi_mw=6.0,
         heater_power_per_mzi_mw=20.0,
@@ -129,8 +119,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         precision_bits=4,
         optical_loss=0.07,
         coupling_loss=0.03,
-        num_wdm_channels=2,
-        enable_wdm=True,
         topology="reck",
         power_per_mzi_mw=2.5,
         heater_power_per_mzi_mw=10.0,
@@ -148,8 +136,6 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         precision_bits=12,
         optical_loss=0.03,
         coupling_loss=0.015,
-        num_wdm_channels=8,
-        enable_wdm=True,
         topology="clements",
         power_per_mzi_mw=0.8,
         heater_power_per_mzi_mw=3.0,

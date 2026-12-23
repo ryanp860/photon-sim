@@ -98,7 +98,6 @@ class EnergyModel:
     def calculate_power(
         self,
         matrix_size: int,
-        num_channels: int = 1,
         topology: str = 'clements'
     ) -> Dict[str, float]:
         """
@@ -106,7 +105,6 @@ class EnergyModel:
         
         Args:
             matrix_size: Size of matrix (N for NxN)
-            num_channels: Number of WDM channels
             topology: MZI mesh topology
             
         Returns:
@@ -116,7 +114,7 @@ class EnergyModel:
         
         breakdown = {
             'heater_power_mw': num_mzis * self.heater_power_per_mzi_mw,
-            'laser_power_mw': self.laser_pump_power_mw * num_channels,
+            'laser_power_mw': self.laser_pump_power_mw,
             'adc_power_mw': matrix_size * self.adc_power_per_channel_mw,
             'dac_power_mw': matrix_size * self.dac_power_per_channel_mw,
             'modulator_power_mw': matrix_size * self.modulator_power_per_element_mw,

@@ -271,8 +271,6 @@ class PresetSchema(BaseModel):
     precision_bits: int
     optical_loss: float
     coupling_loss: float
-    num_wdm_channels: int
-    enable_wdm: bool
     topology: str
     power_per_mzi_mw: float
     heater_power_per_mzi_mw: float

@@ -3,11 +3,10 @@ Photonic-Inspired Matrix Multiplication Simulator
 ================================================
 
 A high-fidelity simulator for photonic computing and AI acceleration, featuring:
-- Wavelength-division multiplexing (WDM)
 - Mach-Zehnder interferometer (MZI) mesh transfer matrix modeling
 - Thermal phase shifter noise
 - Power consumption estimation
-- Per-channel and interface transmission loss
+- Optical and interface transmission loss
 - Signal/noise simulation (Gaussian, shot, phase)
 - Precision constraints
 - Batched operations for AI workloads
@@ -25,7 +24,7 @@ class PhotonicMatMul:
 
     This class models computation in hardware photonic accelerators, capturing optical loss,
     noise, hardware transfer functions, and physical performance limits.
-    It supports realistic features including wavelength-division multiplexing,
+    It supports realistic features including
     MZI mesh modeling, thermal effects, and energy estimation, with an easy-to-read modular API.
     """
 
@@ -39,9 +38,6 @@ class PhotonicMatMul:
         coupling_loss=0.02,
         enable_phase_noise=False,
         phase_noise_stddev=0.03,
-        wavelengths_nm=None,
-        num_wdm_channels=4,
-        enable_wdm=True,
         mzi_mesh_params=None,
         thermal_phase_shift_stddev=0.015,
         power_per_mzi_mw=4,
@@ -56,13 +52,10 @@ class PhotonicMatMul:
             enable_shot_noise: Enable quantum (shot) noise (Poisson process)
             precision_bits: Number of bits for analog/digital quantization
             use_fft: If True, simulate matrix mul with FFT parallelism
-            optical_loss: Fractional transmission loss per channel
+            optical_loss: Fractional transmission loss
             coupling_loss: Fractional loss at input/output interfaces
             enable_phase_noise: Enable phase noise (random phase drift)
             phase_noise_stddev: STDDEV for phase noise (radians)
-            wavelengths_nm: List of wavelengths (nm) for each channel (WDM)
-            num_wdm_channels: Number of WDM channels to simulate
-            enable_wdm: Simulate WDM multiplexing/demultiplexing
             mzi_mesh_params: List of (theta, phi) for MZI mesh configuration
             thermal_phase_shift_stddev: STDDEV for thermal phase drift (radians)
             power_per_mzi_mw: Power usage per MZI element in milliwatts
@@ -78,9 +71,6 @@ class PhotonicMatMul:
         self.coupling_loss = coupling_loss
         self.enable_phase_noise = enable_phase_noise
         self.phase_noise_stddev = phase_noise_stddev
-        self.wavelengths_nm = wavelengths_nm
-        self.num_wdm_channels = num_wdm_channels
-        self.enable_wdm = enable_wdm
         self.mzi_mesh_params = mzi_mesh_params
         self.thermal_phase_shift_stddev = thermal_phase_shift_stddev
         self.power_per_mzi_mw = power_per_mzi_mw
@@ -91,34 +81,20 @@ class PhotonicMatMul:
         return self._seeded or np.random  # not stored: a module cannot be pickled
 
     ####
-    # PHYSICAL LOSS AND WDM
+    # PHYSICAL LOSS
     ####
 
-    def wavelength_loss_function(self, wavelength_nm):
+    def apply_optical_loss(self, mat):
         """
-        Compute transmission loss for a given wavelength.
-        Example: Loss curve for silicon photonic material.
-        """
-        # Lower loss at telecom wavelength (1550nm), higher at others.
-        return 0.04 + 0.1 * np.exp(-((wavelength_nm - 1550)/100)**2)
-
-    def apply_wavelength_loss(self, mat):
-        """
-        Apply wavelength-dependent loss to each channel/row.
+        Apply transmission loss.
 
         Args:
-            mat: Input matrix where each channel (e.g. row) has assigned wavelength.
+            mat: Input matrix or signal
 
         Returns:
-            Matrix with transmission loss applied per channel.
+            Matrix after transmission loss
         """
-        if self.wavelengths_nm is None or mat.ndim < 2:
-            return mat * (1 - self.optical_loss)
-        res = []
-        for i, wl in enumerate(self.wavelengths_nm):
-            loss = self.wavelength_loss_function(wl)
-            res.append(mat[i] * (1 - loss))
-        return np.stack(res, axis=0)
+        return mat * (1 - self.optical_loss)
 
     def apply_coupling_loss(self, mat):
         """
@@ -131,143 +107,6 @@ class PhotonicMatMul:
             Matrix after interface loss
         """
         return mat * (1 - self.coupling_loss)
-
-    ####
-    # WAVELENGTH-DIVISION MULTIPLEXING (WDM)
-    ####
-
-    def setup_wdm_grid(self, num_channels=None, start_nm=1530.0, end_nm=1565.0):
-        """
-        Configure WDM wavelength grid across C-band.
-        
-        Args:
-            num_channels: Number of WDM channels (uses self.num_wdm_channels if None)
-            start_nm: Starting wavelength (nm)
-            end_nm: Ending wavelength (nm)
-            
-        Returns:
-            Array of wavelengths in nm
-        """
-        if num_channels is None:
-            num_channels = self.num_wdm_channels
-        self.wavelengths_nm = np.linspace(start_nm, end_nm, num_channels)
-        return self.wavelengths_nm
-
-    def multiplex_wdm(self, mat):
-        """
-        Splits a matrix into WDM channels to simulate parallel optical computation.
-
-        Args:
-            mat: 2D array to be split into num_wdm_channels (along rows)
-
-        Returns:
-            List of channel matrices
-        """
-        if not self.enable_wdm or self.num_wdm_channels <= 1:
-            return [mat]
-        return np.array_split(mat, self.num_wdm_channels, axis=0)
-
-    def demultiplex_wdm(self, channels):
-        """
-        Recombine WDM channels post-processing.
-
-        Args:
-            channels: List of processed matrix segments
-
-        Returns:
-            Recombined matrix
-        """
-        return np.concatenate(channels, axis=0)
-
-    def apply_channel_crosstalk(self, channels, isolation_db=-20.0):
-        """
-        Model inter-channel crosstalk in WDM demultiplexer.
-        
-        Adjacent channels leak into each other based on isolation spec.
-        Typical silicon photonic MUX/DEMUX: ~-20 to -25 dB isolation.
-        
-        Args:
-            channels: List of channel data arrays
-            isolation_db: Crosstalk isolation in dB (negative value)
-            
-        Returns:
-            List of channels with crosstalk applied
-        """
-        if len(channels) <= 1:
-            return channels
-            
-        crosstalk_factor = 10 ** (isolation_db / 10)  # Convert dB to linear
-        result = []
-        
-        for i, channel in enumerate(channels):
-            crosstalk = np.zeros_like(channel, dtype=np.float64)
-            
-            # Add crosstalk from adjacent channels
-            if i > 0:
-                crosstalk += channels[i - 1] * crosstalk_factor
-            if i < len(channels) - 1:
-                crosstalk += channels[i + 1] * crosstalk_factor
-                
-            result.append(channel + crosstalk)
-            
-        return result
-
-    def parallel_wdm_matmul(self, A, B, num_channels=None):
-        """
-        Perform parallel matrix-vector products across WDM channels.
-        
-        Each wavelength channel processes a portion of the matrix in parallel,
-        simulating the parallelism of photonic WDM systems.
-        
-        Args:
-            A: Input matrix [M, K]
-            B: Input matrix/vector [K, N]
-            num_channels: Number of WDM channels (default: self.num_wdm_channels)
-            
-        Returns:
-            Result matrix after parallel WDM processing
-        """
-        if num_channels is None:
-            num_channels = self.num_wdm_channels
-            
-        if not self.enable_wdm or num_channels <= 1:
-            return self.matmul(A, B)
-        
-        # Setup wavelength grid if not already done
-        if self.wavelengths_nm is None or len(self.wavelengths_nm) != num_channels:
-            self.setup_wdm_grid(num_channels)
-        
-        # Split input matrix across channels (each channel handles subset of rows)
-        A_channels = self.multiplex_wdm(A)
-        
-        # Process each channel in parallel (simulated)
-        results = []
-        for i, A_ch in enumerate(A_channels):
-            # Apply wavelength-specific loss
-            wl = self.wavelengths_nm[i] if i < len(self.wavelengths_nm) else 1550.0
-            wl_loss = self.wavelength_loss_function(wl)
-            
-            A_ch_lossy = A_ch * (1 - wl_loss)
-            A_ch_lossy = self.apply_coupling_loss(A_ch_lossy)
-            
-            B_lossy = B * (1 - wl_loss)
-            B_lossy = self.apply_coupling_loss(B_lossy)
-            
-            # Compute channel result
-            result = np.dot(A_ch_lossy, B_lossy)
-            result = self._add_photonic_noise(result)
-            results.append(result)
-        
-        # Apply channel crosstalk
-        results = self.apply_channel_crosstalk(results)
-        
-        # Demultiplex and combine
-        final_result = self.demultiplex_wdm(results)
-        
-        # Apply precision constraint
-        final_result = self._apply_precision_constraint(final_result)
-        
-        return final_result
 
     ####
     # NOISE MODELS
@@ -741,7 +580,7 @@ class PhotonicMatMul:
     def matmul(self, A, B):
         """
         Complete photonic matrix multiplication:
-        - Applies transmission loss, coupling loss, and (optionally) wavelength-dependent loss
+        - Applies transmission loss and coupling loss
         - Simulates photonic transfer matrix using MZIs (if params provided, else dot/FFT)
         - Injects Gaussian, shot, phase noise as configured
         - Quantizes to hardware-specified precision
@@ -756,9 +595,9 @@ class PhotonicMatMul:
         """
         start_time = time.perf_counter()
 
-        # Optical and wavelength-dependent loss
-        A = self.apply_wavelength_loss(A)
-        B = self.apply_wavelength_loss(B)
+        # Optical loss
+        A = self.apply_optical_loss(A)
+        B = self.apply_optical_loss(B)
 
         # Coupling loss at input/output
         A = self.apply_coupling_loss(A)
@@ -845,7 +684,6 @@ class PhotonicMatMul:
             "coupling_loss": self.coupling_loss,
             "noise_stddev": self.noise_stddev,
             "estimated_power": power_mw,
-            "num_wdm_channels": self.num_wdm_channels,
         }
 
     ####
@@ -861,7 +699,6 @@ class PhotonicMatMul:
             f"loss={self.optical_loss:.2f}, "
             f"coupling={self.coupling_loss:.2f}, "
             f"noise={self.noise_stddev:.3f}, "
-            f"wdm={self.enable_wdm}, "
             f"mzi={'yes' if self.mzi_mesh_params else 'no'}, "
             f"power={self.power_per_mzi_mw}mW per MZI)"
         )
