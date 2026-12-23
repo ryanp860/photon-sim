@@ -159,6 +159,11 @@ export default function ParetoExplorer() {
                 <CartesianGrid stroke={chartTheme.grid} />
                 <XAxis
                   dataKey="x"
+                  // Recharts defaults to a category axis: one slot per point, even for equal values
+                  type="number"
+                  domain={[(min: number) => min * 0.97, (max: number) => max * 1.03]}
+                  ticks={[...new Set(scatter.pts.map((p) => p.x))].sort((a, b) => a - b)}
+                  tickFormatter={(v: number) => v.toFixed(4)}
                   name="TOPS/W"
                   stroke={chartTheme.axis}
                   tick={{ fill: chartTheme.axisLabel, fontSize: 11 }}
@@ -173,13 +178,13 @@ export default function ParetoExplorer() {
                   tickFormatter={(v) => fmt.pct(v, 0)}
                   label={{ value: 'Accuracy', angle: -90, position: 'insideLeft', fill: chartTheme.axisLabel, fontSize: 11 }}
                 />
-                <ZAxis dataKey="z" range={[40, 240]} />
+                <ZAxis dataKey="z" name="Matrix size" range={[40, 240]} />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   cursor={{ stroke: chartTheme.axisLabel, strokeDasharray: '3 3' }}
                   formatter={(v: number, n: string) => {
-                    if (n === 'x') return [v.toFixed(3), 'TOPS/W']
-                    if (n === 'y') return [fmt.pct(v), 'accuracy']
+                    if (n === 'TOPS/W') return [v.toFixed(4), n]
+                    if (n === 'Accuracy') return [fmt.pct(v), n]
                     return [v, n]
                   }}
                   labelFormatter={() => ''}
@@ -197,7 +202,7 @@ export default function ParetoExplorer() {
                   stroke={chartTheme.accent}
                   line
                 />
-                <Legend wrapperStyle={{ fontSize: 11, color: chartTheme.axisLabel }} />
+                <Legend verticalAlign="top" wrapperStyle={{ fontSize: 11, color: chartTheme.axisLabel }} />
               </ScatterChart>
             </ResponsiveContainer>
           </Card>

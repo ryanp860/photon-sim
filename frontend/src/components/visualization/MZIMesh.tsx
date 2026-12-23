@@ -88,6 +88,32 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
           )
         })}
 
+        {/* each waveguide's run from its input to its first MZI, and from its last to its output */}
+        {mesh.output_ports.map((port, i) => {
+          const on = mesh.nodes
+            .filter((n) => n.row === i || n.row + 1 === i)
+            .sort((a, b) => a.col - b.col)
+          if (on.length === 0) return null
+          const first = on[0]
+          const last = on[on.length - 1]
+          return (
+            <g key={port} stroke="#27272f" strokeWidth={1}>
+              <line
+                x1={layout.padX - 8}
+                y1={layout.yFor(i)}
+                x2={layout.xFor(first.col) - 10}
+                y2={layout.yFor(first.row + 0.5)}
+              />
+              <line
+                x1={layout.xFor(last.col) + 10}
+                y1={layout.yFor(last.row + 0.5)}
+                x2={layout.width - layout.padX + 8}
+                y2={layout.yFor(i)}
+              />
+            </g>
+          )
+        })}
+
         {/* nodes */}
         {mesh.nodes.map((n) => {
           const hue = 195 + ((n.theta * 180) / Math.PI) * 0.6
@@ -112,7 +138,8 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
               />
               <circle cx={cx} cy={cy} r={2} fill={`hsl(${hue}, 80%, 70%)`} />
               <title>
-                row={n.row} col={n.col} theta={n.theta.toFixed(3)} phi={n.phi.toFixed(3)}
+                Waveguides {n.row} and {n.row + 1}, column {n.col}: θ = {n.theta.toFixed(3)}, φ ={' '}
+                {n.phi.toFixed(3)}
               </title>
             </g>
           )

@@ -247,6 +247,7 @@ export default function SweepLab() {
                   <Line
                     type="monotone"
                     dataKey="absError"
+                    name="Mean absolute error"
                     stroke={chartTheme.accent}
                     strokeWidth={1.5}
                     dot={{ r: 2 }}

@@ -170,8 +170,8 @@ export default function Training() {
                   tick={{ fill: chartTheme.axisLabel, fontSize: 10 }}
                 />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Line yAxisId="loss" type="monotone" dataKey="train_loss" stroke={chartTheme.accent} dot={{ r: 3 }} strokeWidth={1.5} />
-                <Line yAxisId="acc" type="monotone" dataKey="val_accuracy" stroke={chartTheme.primary} dot={{ r: 3 }} strokeWidth={1.5} />
+                <Line yAxisId="loss" type="monotone" dataKey="train_loss" name="Train loss" stroke={chartTheme.accent} dot={{ r: 3 }} strokeWidth={1.5} />
+                <Line yAxisId="acc" type="monotone" dataKey="val_accuracy" name="Val accuracy" stroke={chartTheme.primary} dot={{ r: 3 }} strokeWidth={1.5} />
               </LineChart>
             </ResponsiveContainer>
           </Card>

@@ -27,6 +27,10 @@ import {
 } from '../api/client'
 import { chartTheme, fmt, tooltipStyle } from '../lib/format'
 
+// 'adc' -> 'ADC', 'laser' -> 'Laser'
+const stageName = (k: string) =>
+  k === 'adc' || k === 'dac' ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1)
+
 export default function Simulator() {
   const [cfg, setCfg] = useState<SimulateRequest>(defaultSimulateRequest())
   const [history, setHistory] = useState<Array<SimulateResponse & { ts: number }>>([])
@@ -57,7 +61,7 @@ export default function Simulator() {
     ? Object.entries(run.data.power_breakdown)
         .filter(([k]) => k.endsWith('_mw') && k !== 'total_power_mw')
         .map(([k, v]) => ({
-          label: k.replace('_power_mw', '').replace('_mw', ''),
+          label: stageName(k.replace('_power_mw', '').replace('_mw', '')),
           value: Number(v),
         }))
     : []
@@ -65,7 +69,7 @@ export default function Simulator() {
   const latencyRows = run.data
     ? Object.entries(run.data.latency_breakdown)
         .filter(([k]) => k.endsWith('_ns') && k !== 'total_latency_ns')
-        .map(([k, v]) => ({ label: k.replace('_latency_ns', '').replace('_ns', ''), value: Number(v) }))
+        .map(([k, v]) => ({ label: stageName(k.replace('_latency_ns', '').replace('_ns', '')), value: Number(v) }))
     : []
 
   return (
