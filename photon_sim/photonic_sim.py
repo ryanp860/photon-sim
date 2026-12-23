@@ -69,7 +69,7 @@ class PhotonicMatMul:
             dtype: Numeric type (e.g. np.float32)
             seed: Seed or numpy Generator for the noise; None uses numpy's global state
         """
-        self.rng = np.random if seed is None else np.random.default_rng(seed)
+        self._seeded = None if seed is None else np.random.default_rng(seed)
         self.noise_stddev = noise_stddev
         self.enable_shot_noise = enable_shot_noise
         self.precision_bits = precision_bits
@@ -85,6 +85,10 @@ class PhotonicMatMul:
         self.thermal_phase_shift_stddev = thermal_phase_shift_stddev
         self.power_per_mzi_mw = power_per_mzi_mw
         self.dtype = dtype
+
+    @property
+    def rng(self):
+        return self._seeded or np.random  # not stored: a module cannot be pickled
 
     ####
     # PHYSICAL LOSS AND WDM

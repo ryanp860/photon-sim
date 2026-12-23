@@ -35,8 +35,8 @@ def test_simulate():
     r = client.post("/simulate", json={"matrix_size": 16, "noise_stddev": 0.0, "precision_bits": 16})
     assert r.status_code == 200
     body = r.json()
-    # Optical loss, coupling loss and shot noise stay on, so the error is modest, not zero
-    assert 0 < body["relative_error"] < 0.25
+    # Noise-free, so the error is the default optical and coupling loss on both inputs
+    assert body["relative_error"] == pytest.approx(1 - (0.95 * 0.98) ** 2, abs=0.015)
     assert body["num_mzis"] > 0
 
 
