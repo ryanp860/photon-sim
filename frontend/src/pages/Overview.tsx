@@ -58,7 +58,7 @@ export default function Overview() {
     <div className="space-y-10">
       <SectionHeader
         title="Photon-Sim"
-        description="A research-grade simulator for photonic AI accelerators. Model real MZI meshes, WDM, optical loss, and noise; then train and deploy noise-aware neural networks — no tape-out required."
+        description="A research-grade simulator for photonic AI accelerators. Model MZI meshes, optical loss, and noise; then train and deploy noise-aware neural networks — no tape-out required."
         action={
           <div className="flex items-center gap-2 chip">
             <Waves size={12} className="text-photon-400" />
@@ -84,7 +84,6 @@ export default function Overview() {
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-photon-400" /> Clements + Reck meshes</span>
-                <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> WDM channels</span>
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400" /> Quantization</span>
                 <span className="chip"><span className="w-1.5 h-1.5 rounded-full bg-sky-400" /> Energy & latency models</span>
               </div>
@@ -94,8 +93,7 @@ export default function Overview() {
         <Card title="What's simulated" subtitle="Physics-accurate impairments">
           <ul className="space-y-2 text-sm text-zinc-300 leading-relaxed">
             <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Mach-Zehnder interferometer transfer matrices</li>
-            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Gaussian / shot / phase noise models</li>
-            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Per-channel WDM loss and crosstalk</li>
+            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Gaussian and shot noise models</li>
             <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> ADC/DAC quantization to N bits</li>
             <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Latency and TOPS/W estimators</li>
           </ul>

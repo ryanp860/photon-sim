@@ -34,8 +34,6 @@ def run_simulation(req: SimulateRequest) -> SimulateResponse:
         precision_bits=req.precision_bits,
         optical_loss=req.optical_loss,
         coupling_loss=req.coupling_loss,
-        enable_wdm=req.enable_wdm,
-        num_wdm_channels=req.num_wdm_channels,
         seed=rng,
     )
 

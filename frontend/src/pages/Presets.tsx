@@ -59,20 +59,12 @@ export default function Presets() {
                 <span className="text-zinc-200">{p.precision_bits}-bit</span>
               </div>
               <div className="flex justify-between text-zinc-400">
-                <span>WDM</span>
-                <span className="text-zinc-200">{p.num_wdm_channels} ch</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
                 <span>Optical loss</span>
                 <span className="text-zinc-200">{fmt.pct(p.optical_loss, 1)}</span>
               </div>
               <div className="flex justify-between text-zinc-400">
                 <span>Coupling loss</span>
                 <span className="text-zinc-200">{fmt.pct(p.coupling_loss, 1)}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Thermal σ</span>
-                <span className="text-zinc-200">{p.thermal_phase_shift_stddev.toFixed(3)}</span>
               </div>
               <div className="flex justify-between text-zinc-400">
                 <span>Power / MZI</span>

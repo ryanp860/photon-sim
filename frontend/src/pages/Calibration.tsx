@@ -31,7 +31,7 @@ export default function Calibration() {
     <div className="space-y-6">
       <SectionHeader
         title="Auto-Calibration"
-        description="Fit a ridge-regression compensation matrix that corrects systematic phase errors in the mesh. The improvement is reported in dB — a real device would persist the compensation and apply it at inference."
+        description="Fit a ridge-regression compensation matrix that corrects the simulator's systematic errors, such as optical and coupling loss. The improvement is reported in dB — a real device would persist the compensation and apply it at inference."
         action={
           <Button
             icon={<GitCompareArrows size={14} />}

@@ -30,8 +30,6 @@ export interface SimulateRequest {
   topology: Topology
   optical_loss: number
   coupling_loss: number
-  enable_wdm: boolean
-  num_wdm_channels: number
   seed: number
 }
 
@@ -194,7 +192,5 @@ export const defaultSimulateRequest = (): SimulateRequest => ({
   topology: 'clements',
   optical_loss: 0.05,
   coupling_loss: 0.02,
-  enable_wdm: true,
-  num_wdm_channels: 4,
   seed: 42,
 })

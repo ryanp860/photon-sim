@@ -72,7 +72,7 @@ export default function Simulator() {
     <div className="space-y-6">
       <SectionHeader
         title="Simulator"
-        description="Configure one photonic matmul. All impairments are applied end-to-end and compared against an ideal CPU result."
+        description="Configure one photonic matmul. Gaussian and shot noise, optical and coupling loss and quantization are applied, then compared against an ideal CPU result."
         action={
           <div className="flex items-center gap-2">
             <Button
@@ -138,15 +138,6 @@ export default function Simulator() {
               step={0.005}
               onChange={(v) => set('optical_loss', v)}
               format={(v) => fmt.pct(v)}
-            />
-            <Slider
-              label="WDM channels"
-              value={cfg.num_wdm_channels}
-              min={1}
-              max={16}
-              step={1}
-              onChange={(v) => set('num_wdm_channels', v)}
-              format={(v) => `${v} ch`}
             />
             <Toggle<Topology>
               label="Topology"

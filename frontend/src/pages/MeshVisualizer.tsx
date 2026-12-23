@@ -29,7 +29,7 @@ export default function MeshVisualizer() {
     <div className="space-y-6">
       <SectionHeader
         title="MZI Mesh Visualizer"
-        description="Render the physical MZI layout that implements an N×N unitary under Clements or Reck decomposition. Thermal drift colors each MZI by its current phase setting."
+        description="Decompose a random N×N unitary (picked by the seed) into its Clements or Reck MZI mesh, drawn without the single-mode output phase shifters. Thermal drift perturbs each MZI's phase settings."
         action={
           <Button
             icon={<Network size={14} />}

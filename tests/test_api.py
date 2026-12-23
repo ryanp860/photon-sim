@@ -3,6 +3,7 @@ Smoke tests for the FastAPI service. We use TestClient directly rather than
 booting uvicorn so tests are fast and hermetic.
 """
 
+import numpy as np
 import pytest
 
 pytest.importorskip("fastapi")
@@ -11,6 +12,7 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
+from backend.app.services.mesh_service import _random_unitary
 
 
 client = TestClient(app)
@@ -47,6 +49,11 @@ def test_simulate_honours_the_seed():
 
     assert error(1) == error(1)
     assert error(1) != error(2)
+
+
+def test_simulate_rejects_the_unused_wdm_setting():
+    r = client.post("/simulate", json={"matrix_size": 16, "num_wdm_channels": 16})
+    assert r.status_code == 422
 
 
 def test_sweep():
@@ -93,3 +100,25 @@ def test_mesh_visualize():
     body = r.json()
     assert body["num_mzis"] == len(body["nodes"])
     assert len(body["input_ports"]) == 6
+
+
+@pytest.mark.parametrize("topology, depth", [("clements", 6), ("reck", 9)])
+def test_mesh_draws_a_real_decomposition(topology, depth):
+    size = 6
+    body = client.post("/mesh/visualize", json={"size": size, "topology": topology, "seed": 3}).json()
+    T = np.eye(size, dtype=complex)
+    used = set()
+    for n in sorted(body["nodes"], key=lambda n: n["col"]):
+        assert 0 <= n["row"] <= size - 2
+        modes = {(n["col"], n["row"]), (n["col"], n["row"] + 1)}
+        assert not used & modes  # one MZI per waveguide per column
+        used |= modes
+        c, s = np.cos(n["theta"]), np.sin(n["theta"]) * np.exp(1j * n["phi"])
+        rows = [n["row"], n["row"] + 1]
+        T[rows] = np.array([[c, s], [-s.conjugate(), c]]) @ T[rows]
+    assert body["mesh_depth"] == depth
+    if topology == "reck":
+        # Only the output phases, which are not drawn, separate the mesh from its matrix.
+        # Clements has them mid-mesh, so the angles alone cannot rebuild its matrix.
+        left_over = T.conj().T @ _random_unitary(size, np.random.default_rng(3))
+        np.testing.assert_allclose(np.abs(left_over), np.eye(size), atol=1e-9)

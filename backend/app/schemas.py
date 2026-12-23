@@ -4,21 +4,22 @@ from __future__ import annotations
 
 from typing import Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 Topology = Literal["clements", "reck"]
 
 
 class SimulateRequest(BaseModel):
+    # Reject unknown fields, so a client cannot send a setting that does nothing
+    model_config = ConfigDict(extra="forbid")
+
     matrix_size: int = Field(default=64, ge=2, le=512)
     noise_stddev: float = Field(default=0.01, ge=0.0, le=1.0)
     precision_bits: int = Field(default=16, ge=4, le=32)
     topology: Topology = "clements"
     optical_loss: float = Field(default=0.05, ge=0.0, le=0.5)
     coupling_loss: float = Field(default=0.02, ge=0.0, le=0.2)
-    enable_wdm: bool = True
-    num_wdm_channels: int = Field(default=4, ge=1, le=16)
     seed: int = 42
 
 
