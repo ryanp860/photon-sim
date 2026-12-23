@@ -48,8 +48,8 @@ from .services.mnist_service import get_mnist_service
 app = FastAPI(
     title="Photon-Sim API",
     description=(
-        "Photonic AI accelerator simulator. Models MZI meshes (Clements/Reck), "
-        "WDM, noise, quantization, and estimates TOPS/W. Exposes "
+        "Photonic AI accelerator simulator. Models loss, noise and quantization, "
+        "draws MZI meshes (Clements/Reck), and estimates TOPS/W. Exposes "
         "hardware-aware training and design-space exploration for researchers."
     ),
     version=photon_sim_version,

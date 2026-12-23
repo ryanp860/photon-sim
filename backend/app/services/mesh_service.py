@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 import numpy as np
+from scipy.stats import unitary_group
 
 from photon_sim.photonic_sim import PhotonicMatMul
 
@@ -21,23 +22,24 @@ from ..schemas import (
 )
 
 
-def _random_unitary(size: int, rng: np.random.Generator) -> np.ndarray:
-    z = rng.standard_normal((size, size)) + 1j * rng.standard_normal((size, size))
-    return np.linalg.qr(z)[0]
-
-
 def build_mesh_graph(req: MeshVisualizationRequest) -> MeshVisualizationResponse:
     rng = np.random.default_rng(req.seed)
     decomposition = PhotonicMatMul().decompose_unitary(
-        _random_unitary(req.size, rng), req.topology
+        unitary_group.rvs(req.size, random_state=rng), req.topology
     )
+    d = decomposition["diag_phases"]
+
+    def past_diag(row, theta, phi):
+        # Moves the diagonal phases, met before this MZI, to after it (to the outputs)
+        return row, theta, phi + d[row + 1] - d[row]
+
     # (upper waveguide, theta, phi) in the order light meets them, not the order solved.
     # Clements right_params keep the waveguide in the second field, the others in the first.
     if req.topology == "clements":
         mzis = [(col, t, p) for _, col, t, p in decomposition["right_params"]]
-        mzis += [(row, t, p) for row, _, t, p in decomposition["left_params"][::-1]]
+        mzis += [past_diag(row, t, p) for row, _, t, p in decomposition["left_params"][::-1]]
     else:
-        mzis = [(row, t, p) for row, _, t, p in decomposition["params"][::-1]]
+        mzis = [past_diag(row, t, p) for row, _, t, p in decomposition["params"][::-1]]
 
     nodes: List[MeshNode] = []
     edges: List[MeshEdge] = []

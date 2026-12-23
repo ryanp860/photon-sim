@@ -79,9 +79,9 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
             <line
               key={i}
               x1={layout.xFor(a.col) + 10}
-              y1={layout.yFor(a.row) + 4}
+              y1={layout.yFor(a.row + 0.5)}
               x2={layout.xFor(b.col) - 10}
-              y2={layout.yFor(b.row) + 4}
+              y2={layout.yFor(b.row + 0.5)}
               stroke="#27272f"
               strokeWidth={1}
             />
@@ -93,14 +93,17 @@ export default function MZIMesh({ mesh, height = 420 }: Props) {
           const hue = 195 + ((n.theta * 180) / Math.PI) * 0.6
           const sat = 60 + Math.min(30, Math.abs(n.phi) * 40)
           const cx = layout.xFor(n.col)
-          const cy = layout.yFor(n.row)
+          // spans the two waveguides it joins
+          const top = layout.yFor(n.row)
+          const bottom = layout.yFor(n.row + 1)
+          const cy = (top + bottom) / 2
           return (
             <g key={n.id}>
               <rect
                 x={cx - 10}
-                y={cy - 5}
+                y={top}
                 width={20}
-                height={10}
+                height={bottom - top}
                 rx={2}
                 fill={`hsl(${hue}, ${sat}%, 55%)`}
                 fillOpacity={0.35}

@@ -102,8 +102,8 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
     ),
     "aggressive-wdm": DevicePreset(
         id="aggressive-wdm",
-        name="Aggressive WDM",
-        summary="High channel count WDM device optimized for throughput at the cost of crosstalk.",
+        name="Aggressive (high-noise)",
+        summary="Noisier, lower-precision profile with a high-power laser.",
         citation="Bangari et al., JSTQE 26 (2020)",
         noise_stddev=0.025,
         thermal_phase_shift_stddev=0.03,
@@ -117,7 +117,7 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         heater_power_per_mzi_mw=20.0,
         modulator_power_per_element_mw=4.0,
         laser_pump_power_mw=180.0,
-        tags=["wdm", "high-throughput"],
+        tags=["high-noise"],
     ),
     "low-power-edge": DevicePreset(
         id="low-power-edge",

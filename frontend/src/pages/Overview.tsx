@@ -19,7 +19,7 @@ const QUICK_LINKS = [
     to: '/simulator',
     icon: Gauge,
     title: 'Run a simulation',
-    body: 'Dial in noise, precision, and topology. Observe accuracy, TOPS/W, and latency change in real time.',
+    body: 'Dial in noise, precision, and topology. Run it and read accuracy, TOPS/W, and latency.',
   },
   {
     to: '/sweeps',
@@ -58,7 +58,7 @@ export default function Overview() {
     <div className="space-y-10">
       <SectionHeader
         title="Photon-Sim"
-        description="A research-grade simulator for photonic AI accelerators. Model MZI meshes, optical loss, and noise; then train and deploy noise-aware neural networks — no tape-out required."
+        description="A research-grade simulator for photonic AI accelerators. Model optical loss and noise, explore MZI mesh layouts, then train and deploy noise-aware neural networks — no tape-out required."
         action={
           <div className="flex items-center gap-2 chip">
             <Waves size={12} className="text-photon-400" />
@@ -78,7 +78,7 @@ export default function Overview() {
               <h2 className="text-lg font-semibold text-zinc-100">The core tradeoff</h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-300 max-w-2xl">
                 Photonic matmul is fast and energy-efficient, but analog impairments degrade accuracy.
-                Photon-Sim lets you sweep noise, precision, and topology and immediately see the impact
+                Photon-Sim lets you sweep noise, precision, matrix size, and optical loss and see the impact
                 on accuracy, throughput, and TOPS/W — the same design-space exploration that would otherwise
                 require optical benches or a tape-out.
               </p>
@@ -90,11 +90,11 @@ export default function Overview() {
             </div>
           </div>
         </Card>
-        <Card title="What's simulated" subtitle="Physics-accurate impairments">
+        <Card title="What's simulated" subtitle="In each photonic matmul">
           <ul className="space-y-2 text-sm text-zinc-300 leading-relaxed">
-            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Mach-Zehnder interferometer transfer matrices</li>
+            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Optical and coupling loss</li>
             <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Gaussian and shot noise models</li>
-            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> ADC/DAC quantization to N bits</li>
+            <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Output (ADC) quantization to N bits</li>
             <li className="flex gap-2"><Lightbulb size={14} className="text-photon-400 shrink-0 mt-0.5" /> Latency and TOPS/W estimators</li>
           </ul>
         </Card>

@@ -5,6 +5,7 @@ booting uvicorn so tests are fast and hermetic.
 
 import numpy as np
 import pytest
+from scipy.stats import unitary_group
 
 pytest.importorskip("fastapi")
 pytest.importorskip("httpx")
@@ -12,7 +13,6 @@ pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
-from backend.app.services.mesh_service import _random_unitary
 
 
 client = TestClient(app)
@@ -117,8 +117,7 @@ def test_mesh_draws_a_real_decomposition(topology, depth):
         rows = [n["row"], n["row"] + 1]
         T[rows] = np.array([[c, s], [-s.conjugate(), c]]) @ T[rows]
     assert body["mesh_depth"] == depth
-    if topology == "reck":
-        # Only the output phases, which are not drawn, separate the mesh from its matrix.
-        # Clements has them mid-mesh, so the angles alone cannot rebuild its matrix.
-        left_over = T.conj().T @ _random_unitary(size, np.random.default_rng(3))
-        np.testing.assert_allclose(np.abs(left_over), np.eye(size), atol=1e-9)
+    # Only the output phase shifters, which are not drawn, separate the mesh from its matrix
+    U = unitary_group.rvs(size, random_state=np.random.default_rng(3))
+    left_over = U @ T.conj().T
+    np.testing.assert_allclose(np.abs(left_over), np.eye(size), atol=1e-9)
