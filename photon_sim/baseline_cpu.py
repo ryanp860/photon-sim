@@ -7,11 +7,6 @@ as a performance baseline for comparison with photonic simulation.
 """
 import os
 
-os.environ['OMP_NUM_THREADS'] = '16'  # Set to your physical core count
-os.environ['MKL_NUM_THREADS'] = '16'
-os.environ['OPENBLAS_NUM_THREADS'] = '16'
-os.environ['BLIS_NUM_THREADS'] = '16'
-
 import numpy as np
 import time
 from typing import Tuple, Dict

@@ -6,6 +6,7 @@ get_mnist_service() which returns a singleton.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from pathlib import Path
@@ -40,8 +41,19 @@ class MnistService:
         self._hw_aware_weights: Optional[List[Tuple[np.ndarray, np.ndarray]]] = None
         self._layer_sizes: List[int] = [784, 256, 128, 10]
         if TRAINED_WEIGHTS.exists():
-            self._hw_aware_weights = load_weights(TRAINED_WEIGHTS)
-            self._layer_sizes = [w.shape[0] for w, _ in self._hw_aware_weights] + [10]
+            self._restore_trained()
+
+    def _restore_trained(self) -> None:
+        try:
+            weights = load_weights(TRAINED_WEIGHTS)
+            sizes = [weights[0][0].shape[0]] + [b.shape[0] for _, b in weights]
+            if (sizes[0], sizes[-1]) != (784, 10):
+                raise ValueError(f"layer sizes {sizes} are not 784 in, 10 out")
+            SimpleMLP(sizes).load_pretrained_weights(weights)  # raises if layers do not fit
+        except Exception as e:  # a bad file must not take the API down
+            logging.getLogger(__name__).warning("ignoring %s: %s", TRAINED_WEIGHTS, e)
+            return
+        self._hw_aware_weights, self._layer_sizes = weights, sizes
 
     # ----- data ---------------------------------------------------------
 

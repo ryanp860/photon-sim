@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.main import app
 from backend.app.services import mnist_service
+from photon_sim.engine import save_weights
 
 
 client = TestClient(app)
@@ -139,3 +140,13 @@ def test_trained_model_survives_a_restart(tmp_path, monkeypatch):
     assert restarted.hw_aware_layer_sizes() == [784, 12, 10]
     restarted.clear_hw_aware_weights()
     assert mnist_service.MnistService().hw_aware_layer_sizes() is None
+
+
+def test_unusable_trained_model_is_ignored(tmp_path, monkeypatch):
+    path = tmp_path / "trained.npz"
+    monkeypatch.setattr(mnist_service, "TRAINED_WEIGHTS", path)
+    path.write_bytes(b"")
+    assert mnist_service.MnistService().hw_aware_layer_sizes() is None
+    save_weights(path, [(np.ones((784, 8)), np.zeros(8)), (np.ones((8, 20)), np.zeros(20))])
+    assert mnist_service.MnistService().hw_aware_layer_sizes() is None
+    assert client.post("/train/hardware-aware", json={"layer_sizes": [784, 8, 20]}).status_code == 422

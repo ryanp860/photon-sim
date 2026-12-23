@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 Topology = Literal["clements", "reck"]
@@ -212,6 +212,13 @@ class TrainRequest(BaseModel):
     learning_rate: float = Field(default=1e-3, gt=0.0, le=0.1)
     train_samples: int = Field(default=2000, ge=200, le=60000)
     val_samples: int = Field(default=500, ge=50, le=10000)
+
+    @field_validator("layer_sizes")
+    @classmethod
+    def fits_mnist(cls, v: List[int]) -> List[int]:
+        if len(v) < 2 or v[0] != 784 or v[-1] != 10 or min(v) < 1:
+            raise ValueError("layer_sizes must start at 784, end at 10 and be positive")
+        return v
 
 
 class TrainMetric(BaseModel):

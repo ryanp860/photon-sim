@@ -132,7 +132,7 @@ export default function MnistInference() {
                 accent="emerald"
               />
               <label className="flex items-center justify-between text-sm text-zinc-300">
-                <span>Use hardware-aware weights</span>
+                <span>Use the model you trained</span>
                 <input
                   type="checkbox"
                   checked={hwAware && trained}
@@ -141,6 +141,11 @@ export default function MnistInference() {
                   className="accent-photon-500 w-4 h-4"
                 />
               </label>
+              {trained && (
+                <p className="text-[11px] text-amber-400/80">
+                  Likely less accurate than the shipped model (97.8%). Untick to go back.
+                </p>
+              )}
               {!trained && (
                 <p className="text-[11px] text-zinc-500">
                   Nothing has been trained yet, so the shipped weights are used. Train on the

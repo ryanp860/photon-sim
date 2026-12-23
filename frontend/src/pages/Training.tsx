@@ -82,6 +82,10 @@ export default function Training() {
       <div className="grid grid-cols-1 lg:grid-cols-[360px,1fr] gap-6">
         <Card title="Training run" subtitle="Keep epochs small: every forward pass runs the physics simulator.">
           <div className="space-y-5">
+            <p className="text-[11px] text-amber-400/80">
+              A model trained here is likely less accurate than the shipped model (97.8%). To go
+              back, untick “Use the model you trained” on the MNIST page.
+            </p>
             <div className="grid grid-cols-2 gap-3">
               <NumberInput label="Epochs" value={epochs} onChange={setEpochs} min={1} max={10} />
               <NumberInput label="Batch size" value={batchSize} onChange={setBatchSize} min={16} max={512} step={16} />
