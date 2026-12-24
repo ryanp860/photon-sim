@@ -57,8 +57,8 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
     "ideal": DevicePreset(
         id="ideal",
         name="Ideal Photonic (reference)",
-        summary="Noise-free reference device for validating algorithms and upper-bounding accuracy.",
-        citation="Theoretical upper bound",
+        summary="Reference device with no loss, no Gaussian noise and 32-bit output. Shot noise still applies.",
+        citation="Illustrative parameters",
         noise_stddev=0.0,
         thermal_phase_shift_stddev=0.0,
         precision_bits=32,
@@ -68,7 +68,7 @@ DEVICE_PRESETS: Dict[str, DevicePreset] = {
         heater_power_per_mzi_mw=2.0,
         modulator_power_per_element_mw=1.0,
         laser_pump_power_mw=50.0,
-        tags=["reference", "noiseless"],
+        tags=["reference", "lossless"],
     ),
     "silicon-photonic-research": DevicePreset(
         id="silicon-photonic-research",
