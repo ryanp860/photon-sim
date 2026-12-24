@@ -40,7 +40,7 @@ const PRESETS: Record<Axis, { values: number[]; label: string; format: (v: numbe
   optical_loss: {
     values: [0.0, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3],
     label: 'Optical loss',
-    format: (v) => fmt.pct(v, 0),
+    format: (v) => fmt.pct(v, 1),
   },
 }
 
@@ -72,7 +72,7 @@ export default function SweepLab() {
     topsPerWatt: p.tops_per_watt,
     latency: p.latency_ns,
     absError: p.mean_abs_error,
-  })) ?? []
+  })).sort((a, b) => a.x - b.x) ?? []
 
   const axisPreset = PRESETS[axis]
 
@@ -184,6 +184,8 @@ export default function SweepLab() {
                 <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                 <XAxis
                   dataKey="x"
+                  type="number"
+                  domain={['dataMin', 'dataMax']}
                   stroke={chartTheme.axis}
                   tick={{ fill: chartTheme.axisLabel, fontSize: 11 }}
                   tickFormatter={axisPreset.format}
@@ -218,6 +220,8 @@ export default function SweepLab() {
                   <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                   <XAxis
                     dataKey="x"
+                    type="number"
+                    domain={['dataMin', 'dataMax']}
                     stroke={chartTheme.axis}
                     tick={{ fill: chartTheme.axisLabel, fontSize: 10 }}
                     tickFormatter={axisPreset.format}
@@ -240,6 +244,8 @@ export default function SweepLab() {
                   <CartesianGrid stroke={chartTheme.grid} vertical={false} />
                   <XAxis
                     dataKey="x"
+                    type="number"
+                    domain={['dataMin', 'dataMax']}
                     stroke={chartTheme.axis}
                     tick={{ fill: chartTheme.axisLabel, fontSize: 10 }}
                     tickFormatter={axisPreset.format}
