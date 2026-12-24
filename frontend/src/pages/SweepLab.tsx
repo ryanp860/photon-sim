@@ -133,7 +133,7 @@ export default function SweepLab() {
                 <NumberInput
                   label="Matrix"
                   value={baseline.matrix_size}
-                  onChange={(v) => setBaseline({ ...baseline, matrix_size: Math.max(8, v) })}
+                  onChange={(v) => setBaseline({ ...baseline, matrix_size: v })}
                   step={8}
                   min={8}
                   max={256}
