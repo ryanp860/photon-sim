@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CartesianGrid,
   Line,
@@ -16,7 +16,7 @@ import Button from '../components/ui/Button'
 import Slider from '../components/ui/Slider'
 import Metric from '../components/ui/Metric'
 import NumberInput from '../components/ui/NumberInput'
-import { api, TrainResponse } from '../api/client'
+import { api, HealthResponse, TrainResponse } from '../api/client'
 import { chartTheme, fmt, tooltipStyle } from '../lib/format'
 
 export default function Training() {
@@ -51,6 +51,11 @@ export default function Training() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['health'] }),
   })
 
+  const health = useQuery<HealthResponse>({
+    queryKey: ['health'],
+    queryFn: () => api.get<HealthResponse>('/'),
+  })
+
   const history = train.data?.history ?? []
 
   return (
@@ -64,6 +69,7 @@ export default function Training() {
               variant="danger"
               icon={<Trash2 size={14} />}
               loading={clear.isPending}
+              disabled={!health.data?.hardware_aware_weights_ready}
               onClick={() => clear.mutate()}
             >
               Clear trained weights

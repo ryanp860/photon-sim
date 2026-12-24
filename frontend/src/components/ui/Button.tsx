@@ -12,7 +12,7 @@ const STYLES: Record<string, string> = {
     'bg-photon-500 text-white hover:bg-photon-400 disabled:bg-photon-500/30 disabled:text-photon-300/60',
   ghost:
     'bg-surface-raised text-zinc-200 border border-surface-border hover:bg-surface-hover',
-  danger: 'bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500/30',
+  danger: 'bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500/30 disabled:opacity-40 disabled:hover:bg-red-500/20',
 }
 
 export default function Button({
