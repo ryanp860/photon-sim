@@ -17,12 +17,13 @@ export default function Toggle<T extends string>({
 }: ToggleProps<T>) {
   return (
     <div className={clsx('space-y-1.5', className)}>
-      {label && <span className="text-xs text-zinc-400">{label}</span>}
-      <div className="inline-flex rounded-md border border-surface-border bg-surface-raised p-0.5">
+      {label && <span className="block text-xs text-zinc-400">{label}</span>}
+      <div role="group" aria-label={label} className="inline-flex rounded-md border border-surface-border bg-surface-raised p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
             onClick={() => onChange(o.value)}
+            aria-pressed={value === o.value}
             title={o.hint}
             className={clsx(
               'px-3 py-1.5 text-xs rounded transition-colors',

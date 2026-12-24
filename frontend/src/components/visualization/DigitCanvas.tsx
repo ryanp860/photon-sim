@@ -159,6 +159,8 @@ const DigitCanvas = forwardRef<DigitCanvasHandle, Props>(function DigitCanvas(
   return (
     <canvas
       ref={canvasRef}
+      role="img"
+      aria-label="Digit to classify; draw with a mouse or finger"
       width={size}
       height={size}
       className="rounded-lg border border-surface-border bg-black touch-none cursor-crosshair"

@@ -46,6 +46,8 @@ export default function Slider({
         </div>
         <input
           type="range"
+          aria-label={label}
+          aria-valuetext={format?.(value)}
           min={min}
           max={max}
           step={step}
