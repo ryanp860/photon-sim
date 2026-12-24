@@ -106,8 +106,10 @@ export default function SweepLab() {
               ]}
               value={axis}
               onChange={(v) => {
+                if (v === axis) return
                 setAxis(v)
                 setCustomValues(PRESETS[v].values.join(', '))
+                run.reset()
               }}
             />
             <label className="block space-y-1">
