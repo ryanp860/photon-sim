@@ -17,7 +17,7 @@ For every simulation:
 |---|---|
 | Throughput | Modelled TOPS. The `gflops` field of `/simulate`, `/sweep` and `/benchmark` is how fast your computer ran the simulation |
 | Efficiency | TOPS/W — the key figure of merit for AI hardware |
-| Latency | End-to-end ns including modulator, propagation, detector, ADC/DAC |
+| Latency | End-to-end ns: controller, DAC, modulator, propagation, detector, ADC |
 | Power | Per-component breakdown (laser, heaters, modulators, detectors, controller) |
 | Accuracy | Mean absolute error, relative error, Frobenius error, SNR vs. ideal compute |
 
@@ -35,7 +35,7 @@ Photon-Sim ships with tools that treat the photonic accelerator as a *system*, n
 - **Auto-calibration.** `photon_sim.ml.calibrate_mesh` fits a ridge-regression compensation matrix from probe vectors, and reports in dB how much of the simulator's error that linear correction removes on those same probes.
 - **Pareto design-space search.** `photon_sim.ml.sweep_design_space` grids (noise × precision × topology × size), runs the full simulator on each combination, and `pareto_frontier` marks the non-dominated set on the accuracy × TOPS/W plane. Noise and precision move only the accuracy axis.
 - **Device presets.** Illustrative parameter sets (`photon_sim.ml.DEVICE_PRESETS`) for common research regimes; they are not measurements of any chip.
-- **MNIST end-to-end path.** A 784→256→128→10 MLP whose matrix multiplies run on the simulator; the drawable canvas in the UI lets you ship a hand-drawn digit through the photonic stack and a CPU reference simultaneously. It ships with trained weights: 97.8% photonic and 97.9% CPU accuracy on the 10,000 MNIST test images at noise σ 0.015, 8-bit. `OMP_NUM_THREADS=4 uv run python -m photon_sim.train_demo` retrains them (seed 0, 5 epochs, about 4 minutes).
+- **MNIST end-to-end path.** A 784→256→128→10 MLP whose matrix multiplies run on the simulator; the drawable canvas in the UI lets you ship a hand-drawn digit through the photonic stack and a CPU reference simultaneously. It ships with trained weights: 97.8% photonic and 97.9% CPU accuracy on the 10,000 MNIST test images at noise σ 0.015, 8-bit. `OMP_NUM_THREADS=4 uv run python -m photon_sim.train_demo` retrains them (seed 0, 5 epochs).
 
 ## Stack
 
@@ -44,6 +44,8 @@ Photon-Sim ships with tools that treat the photonic accelerator as a *system*, n
 - **Frontend (`frontend/`)**: Vite + React 18 + TypeScript, React Router for navigation, React Query for data fetching, Tailwind for styling, Recharts for visualization. Multi-page dashboard: Overview, Simulator, Sweep Lab, Pareto Explorer, MNIST Inference (drawable canvas), Mesh Visualizer (SVG), Hardware-Aware Training, Calibration, and Presets.
 
 ## Quick start
+
+You need [uv](https://docs.astral.sh/uv/) and Node.js 18 or newer. `uv sync` installs PyTorch, which takes about 6 GB on Linux.
 
 ```bash
 # 1. Install backend deps
@@ -56,12 +58,14 @@ uv run python -m photon_sim.benchmark --quick --output-dir results
 uv run uvicorn backend.app.main:app --reload --port 8000
 # → http://localhost:8000/docs
 
-# 4. Frontend
+# 4. Frontend, in a second terminal
 cd frontend
 npm install
 npm run dev
 # → http://localhost:5173
 ```
+
+Run the tests with `uv run --extra dev pytest`.
 
 ## The core tradeoff
 
@@ -83,7 +87,7 @@ frontend/                 Vite + React dashboard
   src/api/client.ts       typed fetch wrapper
 tests/                    pytest coverage for the core kernels
 data/mnist/               MNIST IDX files (committed so the demo runs offline)
-results/                  benchmark CSV/JSON exports
+results/                  benchmark CSV/JSON exports (made by the benchmark)
 ```
 
 ## References
