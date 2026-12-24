@@ -8,8 +8,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
   if (!res.ok) {
-    const text = await res.text().catch(() => '')
-    throw new Error(`HTTP ${res.status}: ${text || res.statusText}`)
+    const detail = (await res.json().catch(() => null))?.detail
+    // A rejected request lists each bad field; anything else is a plain message
+    const message = Array.isArray(detail)
+      ? detail
+          .map((d) => [...d.loc.filter((l: unknown) => typeof l === 'string' && l !== 'body'), d.msg].join(' '))
+          .join('; ')
+      : detail
+    throw new Error(message || `HTTP ${res.status} ${res.statusText}`)
   }
   return res.json() as Promise<T>
 }

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from pydantic import ValidationError
 
 from ..schemas import SimulateRequest, SweepPoint, SweepRequest, SweepResponse
 from ..services.simulator_service import run_simulation
@@ -19,7 +20,12 @@ def _with_override(base: SimulateRequest, variable: str, value: float) -> Simula
         kwargs["optical_loss"] = float(value)
     else:
         raise HTTPException(status_code=400, detail=f"unknown sweep variable {variable}")
-    return SimulateRequest(**kwargs)
+    try:
+        return SimulateRequest(**kwargs)
+    except ValidationError as e:
+        raise HTTPException(
+            status_code=422, detail=e.errors(include_url=False, include_context=False)
+        )
 
 
 @router.post("", response_model=SweepResponse)

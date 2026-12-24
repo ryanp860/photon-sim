@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional
+from typing import Annotated, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 Topology = Literal["clements", "reck"]
@@ -110,10 +110,10 @@ class SweepResponse(BaseModel):
 
 
 class ParetoRequest(BaseModel):
-    noise_levels: List[float] = Field(default_factory=lambda: [0.0, 0.01, 0.025, 0.05, 0.1])
-    precision_levels: List[int] = Field(default_factory=lambda: [4, 6, 8, 16])
+    noise_levels: List[Annotated[float, Field(ge=0.0, le=1.0)]] = Field(default_factory=lambda: [0.0, 0.01, 0.025, 0.05, 0.1])
+    precision_levels: List[Annotated[int, Field(ge=4, le=32)]] = Field(default_factory=lambda: [4, 6, 8, 16])
     topologies: List[Topology] = Field(default_factory=lambda: ["clements", "reck"])
-    matrix_sizes: List[int] = Field(default_factory=lambda: [64])
+    matrix_sizes: List[Annotated[int, Field(ge=2, le=512)]] = Field(default_factory=lambda: [64])
     seed: int = 0
 
 
@@ -148,6 +148,12 @@ class CalibrationRequest(BaseModel):
     precision_bits: int = Field(default=8, ge=4, le=32)
     ridge: float = Field(default=1e-4, ge=0.0)
     seed: int = 0
+
+    @model_validator(mode="after")
+    def enough_probes(self) -> CalibrationRequest:
+        if self.num_probes < self.matrix_size:
+            raise ValueError("num_probes must be at least matrix_size")
+        return self
 
 
 class CalibrationResponse(BaseModel):

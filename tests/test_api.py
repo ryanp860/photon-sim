@@ -74,6 +74,19 @@ def test_sweep():
     assert accs[0] >= accs[-1]
 
 
+@pytest.mark.parametrize(
+    "path, body",
+    [
+        ("/sweep", {"axis": {"variable": "optical_loss", "values": [0.1, 0.7]}}),
+        ("/pareto", {"matrix_sizes": [0]}),
+        ("/pareto", {"precision_levels": [99]}),
+        ("/calibrate", {"matrix_size": 64, "num_probes": 32}),
+    ],
+)
+def test_out_of_range_settings_are_rejected(path, body):
+    assert client.post(path, json=body).status_code == 422
+
+
 def test_pareto_small_grid():
     r = client.post(
         "/pareto",
