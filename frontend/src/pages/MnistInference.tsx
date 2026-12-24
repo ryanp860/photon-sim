@@ -28,7 +28,8 @@ export default function MnistInference() {
 
   const infer = useMutation({
     mutationFn: () => {
-      const pixels = canvasRef.current?.getPixels() ?? new Array(784).fill(0)
+      const pixels = canvasRef.current?.getPixels() ?? []
+      if (!pixels.some((p) => p > 0)) throw new Error('Draw a digit or load a sample first.')
       return api.post<MnistInferenceResponse>('/mnist/infer', {
         pixels,
         noise_stddev: noise,
