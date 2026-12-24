@@ -8,7 +8,7 @@ interface Props {
 
 export default function SectionHeader({ title, description, action }: Props) {
   return (
-    <header className="flex items-end justify-between mb-6 gap-6">
+    <header className="mb-6 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
       <div>
         <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">{title}</h1>
         {description && (

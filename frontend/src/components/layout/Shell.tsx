@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { ReactNode, useEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
@@ -48,10 +48,19 @@ export default function Shell({ children }: { children: ReactNode }) {
     refetchInterval: 15_000,
   })
 
+  // On narrow screens the nav is a sideways strip; keep the open page's link in view.
+  const nav = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    nav.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [pathname])
+
   return (
-    <div className="min-h-screen flex">
-      <aside className="w-60 shrink-0 border-r border-surface-border bg-surface/80 backdrop-blur sticky top-0 h-screen">
-        <div className="h-14 flex items-center gap-2 px-5 border-b border-surface-border">
+    <div className="min-h-screen md:flex">
+      <aside className="sticky top-0 z-10 border-b border-surface-border bg-surface/80 backdrop-blur md:h-screen md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+        <div className="h-14 flex items-center gap-2 px-5 md:border-b md:border-surface-border">
           <Waves className="text-photon-400" size={18} />
           <div className="flex flex-col">
             <span className="text-sm font-semibold tracking-tight text-zinc-100">Photon-Sim</span>
@@ -59,7 +68,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <nav className="p-3 space-y-0.5">
+        <nav ref={nav} className="flex gap-1 overflow-x-auto px-3 pb-3 md:block md:space-y-0.5 md:p-3">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -67,7 +76,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               end={to === '/'}
               className={({ isActive }) =>
                 clsx(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+                  'flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors md:gap-3',
                   isActive
                     ? 'bg-photon-500/10 text-photon-300 ring-1 ring-photon-500/30'
                     : 'text-zinc-400 hover:bg-surface-hover hover:text-zinc-200',
@@ -80,7 +89,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 border-t border-surface-border p-3 space-y-2 text-[11px] text-mono-tight">
+        <div className="hidden md:block absolute bottom-0 left-0 right-0 border-t border-surface-border p-3 space-y-2 text-[11px] text-mono-tight">
           <div className="flex items-center justify-between text-zinc-400">
             <span>API</span>
             <div className="flex items-center gap-1.5">
@@ -110,7 +119,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex-1 min-w-0">
-        <div className="max-w-7xl mx-auto px-8 py-8 animate-slideIn">{children}</div>
+        <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-8 animate-slideIn">{children}</div>
       </main>
     </div>
   )
