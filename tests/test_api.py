@@ -125,6 +125,14 @@ def test_mesh_draws_a_real_decomposition(topology, depth):
     np.testing.assert_allclose(np.abs(left_over), np.eye(size), atol=1e-9)
 
 
+def test_total_variation_is_bounded():
+    tv = mnist_service.total_variation
+    p = np.array([0.7, 0.2, 0.1])
+    assert tv(p, p) == 0.0
+    assert tv(p, np.array([0.5, 0.3, 0.2])) == pytest.approx(0.2)
+    assert tv(np.array([1.0, 0.0]), np.array([0.0, 1.0])) == 1.0
+
+
 def test_mnist_demo_ships_trained():
     r = client.post("/mnist/evaluate", json={"num_samples": 100, "use_hardware_aware_weights": False})
     assert r.status_code == 200

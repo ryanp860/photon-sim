@@ -31,6 +31,11 @@ DATA_DIR = Path(__file__).resolve().parents[3] / "data" / "mnist"
 TRAINED_WEIGHTS = MNIST_WEIGHTS.with_name("mnist_weights_trained.npz")
 
 
+def total_variation(p: np.ndarray, q: np.ndarray) -> float:
+    """Total variation distance between two distributions: 0 when equal, 1 when disjoint."""
+    return float(0.5 * np.sum(np.abs(p - q)))
+
+
 class MnistService:
     """Holds MNIST test data and a shared inference engine."""
 
@@ -170,11 +175,6 @@ class MnistService:
             for i in top_k_idx
         ]
 
-        # relative error between photonic and cpu softmax
-        rel_err = float(
-            np.mean(np.abs(photonic_probs - cpu_probs) / (cpu_probs + 1e-6))
-        )
-
         return {
             "predicted_digit": int(np.argmax(photonic_probs)),
             "cpu_predicted_digit": int(np.argmax(cpu_probs)),
@@ -183,7 +183,7 @@ class MnistService:
             "top_k": top_k,
             "simulation_time_ms": photonic_ms,
             "cpu_latency_ms": cpu_ms,
-            "relative_error": rel_err,
+            "total_variation": total_variation(photonic_probs, cpu_probs),
         }
 
     def evaluate(

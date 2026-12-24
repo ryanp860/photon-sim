@@ -137,7 +137,7 @@ export interface MnistInferenceResponse {
   top_k: { digit: number; probability: number }[]
   simulation_time_ms: number
   cpu_latency_ms: number
-  relative_error: number
+  total_variation: number
 }
 
 export interface MnistEvaluateResponse {

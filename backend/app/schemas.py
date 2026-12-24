@@ -177,7 +177,7 @@ class MnistInferenceResponse(BaseModel):
     top_k: List[Dict[str, float]]
     simulation_time_ms: float
     cpu_latency_ms: float
-    relative_error: float
+    total_variation: float
 
 
 class MnistSampleResponse(BaseModel):

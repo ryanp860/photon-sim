@@ -171,9 +171,10 @@ export default function MnistInference() {
               hint={infer.data ? `${fmt.pct(cpuProbs[infer.data.cpu_predicted_digit])} confidence` : undefined}
             />
             <Metric
-              label="Softmax divergence"
-              value={infer.data ? fmt.pct(infer.data.relative_error, 1) : '—'}
+              label="Total variation"
+              value={infer.data ? fmt.pct(infer.data.total_variation, 1) : '—'}
               accent="fuchsia"
+              hint="distance from the CPU output, 0 to 100%"
             />
             <Metric
               label="Simulation time"
