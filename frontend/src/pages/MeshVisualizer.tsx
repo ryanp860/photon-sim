@@ -97,7 +97,7 @@ export default function MeshVisualizer() {
                 </div>
                 <div className="flex justify-between">
                   <span>Theoretical N(N-1)/2</span>
-                  <span className="text-mono-tight text-zinc-200">{(size * (size - 1)) / 2}</span>
+                  <span className="text-mono-tight text-zinc-200">{(viz.data.size * (viz.data.size - 1)) / 2}</span>
                 </div>
               </div>
             )}
