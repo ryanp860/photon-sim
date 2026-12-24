@@ -29,16 +29,7 @@ class CPUMatMul:
             os.environ['OMP_NUM_THREADS'] = str(num_threads)
             os.environ['MKL_NUM_THREADS'] = str(num_threads)
             os.environ['OPENBLAS_NUM_THREADS'] = str(num_threads)
-        
-        # Log what BLAS we're using
-        self._log_blas_info()
-    
-    def _log_blas_info(self):
-        """Log BLAS configuration for reproducibility."""
-        config = np.__config__.show()
-        print(f"NumPy BLAS Configuration:")
-        print(config)
-    
+
     def matmul(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
         """
         Matrix multiply using optimized BLAS.
