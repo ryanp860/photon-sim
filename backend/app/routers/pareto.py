@@ -9,7 +9,7 @@ router = APIRouter(prefix="/pareto", tags=["pareto"])
 
 
 @router.post("", response_model=ParetoResponse)
-async def run_pareto(req: ParetoRequest) -> ParetoResponse:
+def run_pareto(req: ParetoRequest) -> ParetoResponse:
     points = sweep_design_space(
         noise_levels=req.noise_levels,
         precision_levels=req.precision_levels,

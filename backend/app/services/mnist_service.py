@@ -115,10 +115,9 @@ class MnistService:
         precision_bits: int,
         use_hardware_aware: bool,
     ) -> PhotonicInferenceEngine:
-        if use_hardware_aware and self._hw_aware_weights is not None:
-            layer_sizes = self._layer_sizes
-            weights = self._hw_aware_weights
-        else:
+        with self._lock:  # a training run may be replacing both
+            layer_sizes, weights = self._layer_sizes, self._hw_aware_weights
+        if not use_hardware_aware or weights is None:
             layer_sizes = [784, 256, 128, 10]
             weights = self.default_weights()
 
@@ -133,13 +132,10 @@ class MnistService:
         return PhotonicInferenceEngine(model)
 
     def _cpu_predict(
-        self, pixels: np.ndarray, use_hardware_aware: bool
+        self, pixels: np.ndarray, engine: PhotonicInferenceEngine
     ) -> Tuple[np.ndarray, np.ndarray]:
         """Noise-free reference using the same weights."""
-        if use_hardware_aware and self._hw_aware_weights is not None:
-            weights = self._hw_aware_weights
-        else:
-            weights = self.default_weights()
+        weights = [(layer.weights, layer.bias) for layer in engine.model.layers]
 
         x = pixels.reshape(1, -1).astype(np.float32)
         for i, (w, b) in enumerate(weights):
@@ -166,7 +162,7 @@ class MnistService:
         photonic_ms = (time.perf_counter() - start) * 1000.0
 
         start = time.perf_counter()
-        cpu_probs, _ = self._cpu_predict(pixels, use_hardware_aware)
+        cpu_probs, _ = self._cpu_predict(pixels, engine)
         cpu_ms = (time.perf_counter() - start) * 1000.0
 
         top_k_idx = np.argsort(photonic_probs)[-3:][::-1]
@@ -209,7 +205,7 @@ class MnistService:
         # CPU reference
         cpu_correct = 0
         for i in range(num_samples):
-            p, _ = self._cpu_predict(images[i], use_hardware_aware)
+            p, _ = self._cpu_predict(images[i], engine)
             if int(np.argmax(p)) == int(labels[i]):
                 cpu_correct += 1
         cpu_acc = cpu_correct / num_samples

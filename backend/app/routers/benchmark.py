@@ -13,7 +13,7 @@ _speed = SpeedModel()
 
 
 @router.post("", response_model=BenchmarkResponse)
-async def benchmark(req: BenchmarkRequest) -> BenchmarkResponse:
+def benchmark(req: BenchmarkRequest) -> BenchmarkResponse:
     results = []
     for size in req.sizes:
         if size < 2 or size > 1024:

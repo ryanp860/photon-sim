@@ -8,7 +8,7 @@ router = APIRouter(prefix="/simulate", tags=["simulate"])
 
 
 @router.post("", response_model=SimulateResponse)
-async def simulate(req: SimulateRequest) -> SimulateResponse:
+def simulate(req: SimulateRequest) -> SimulateResponse:
     try:
         return run_simulation(req)
     except Exception as e:  # pragma: no cover - surface to client

@@ -8,7 +8,7 @@ router = APIRouter(prefix="/train", tags=["train"])
 
 
 @router.post("/hardware-aware", response_model=TrainResponse)
-async def train_hw_aware(req: TrainRequest) -> TrainResponse:
+def train_hw_aware(req: TrainRequest) -> TrainResponse:
     try:
         from photon_sim.ml import HardwareAwareTrainer, NoiseInjectionSchedule
     except RuntimeError as e:  # pragma: no cover
@@ -47,7 +47,7 @@ async def train_hw_aware(req: TrainRequest) -> TrainResponse:
 
 
 @router.delete("/hardware-aware")
-async def clear() -> dict:
+def clear() -> dict:
     service = get_mnist_service()
     service.clear_hw_aware_weights()
     return {"status": "cleared"}

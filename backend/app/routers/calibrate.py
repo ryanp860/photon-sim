@@ -10,7 +10,7 @@ router = APIRouter(prefix="/calibrate", tags=["calibrate"])
 
 
 @router.post("", response_model=CalibrationResponse)
-async def calibrate(req: CalibrationRequest) -> CalibrationResponse:
+def calibrate(req: CalibrationRequest) -> CalibrationResponse:
     sim = PhotonicMatMul(
         noise_stddev=req.noise_stddev,
         precision_bits=req.precision_bits,

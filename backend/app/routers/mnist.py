@@ -17,7 +17,7 @@ router = APIRouter(prefix="/mnist", tags=["mnist"])
 
 
 @router.get("/sample", response_model=MnistSampleResponse)
-async def sample(index: Optional[int] = Query(default=None, ge=0)) -> MnistSampleResponse:
+def sample(index: Optional[int] = Query(default=None, ge=0)) -> MnistSampleResponse:
     service = get_mnist_service()
     try:
         idx, label, pixels = service.sample(index)
@@ -29,7 +29,7 @@ async def sample(index: Optional[int] = Query(default=None, ge=0)) -> MnistSampl
 
 
 @router.post("/infer", response_model=MnistInferenceResponse)
-async def infer(req: MnistInferenceRequest) -> MnistInferenceResponse:
+def infer(req: MnistInferenceRequest) -> MnistInferenceResponse:
     service = get_mnist_service()
     pixels = np.array(req.pixels, dtype=np.float32)
     if pixels.shape != (784,):
@@ -44,7 +44,7 @@ async def infer(req: MnistInferenceRequest) -> MnistInferenceResponse:
 
 
 @router.post("/evaluate", response_model=MnistEvaluateResponse)
-async def evaluate(req: MnistEvaluateRequest) -> MnistEvaluateResponse:
+def evaluate(req: MnistEvaluateRequest) -> MnistEvaluateResponse:
     service = get_mnist_service()
     try:
         result = service.evaluate(

@@ -29,7 +29,7 @@ def _with_override(base: SimulateRequest, variable: str, value: float) -> Simula
 
 
 @router.post("", response_model=SweepResponse)
-async def sweep(req: SweepRequest) -> SweepResponse:
+def sweep(req: SweepRequest) -> SweepResponse:
     points = []
     for v in req.axis.values:
         sim_req = _with_override(req.baseline, req.axis.variable, v)

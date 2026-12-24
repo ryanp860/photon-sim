@@ -8,5 +8,5 @@ router = APIRouter(prefix="/mesh", tags=["mesh"])
 
 
 @router.post("/visualize", response_model=MeshVisualizationResponse)
-async def visualize(req: MeshVisualizationRequest) -> MeshVisualizationResponse:
+def visualize(req: MeshVisualizationRequest) -> MeshVisualizationResponse:
     return build_mesh_graph(req)
